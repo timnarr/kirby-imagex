@@ -22,7 +22,7 @@ class PinnedFormatsImagex extends Imagex
 	{
 		self::$calls++;
 
-		return self::$smallest[($image ?? $this->image)->filename()];
+		return self::$smallest[($image ?? $this->options->image)->filename()];
 	}
 }
 
