@@ -217,6 +217,17 @@ class ImagexTest extends ImagexTestCase
 		$this->assertStringContainsString('#\31 -hero {', $css);
 	}
 
+	public function testArtDirectionStylesKeepAUserIdOfZero()
+	{
+		$imagex = $this->imagex([
+			'attributes' => ['img' => ['id' => '0']],
+			'artDirection' => [['media' => '(width >= 800px)', 'ratio' => '1/1']],
+		]);
+
+		$this->assertSame('0', $imagex->getImgAttributes()['id']);
+		$this->assertStringContainsString('#\\30  {', $imagex->getArtDirectionStyles());
+	}
+
 	public function testArtDirectionSourceWithoutMediaThrows()
 	{
 		$this->expectException(InvalidArgumentException::class);
@@ -937,6 +948,34 @@ class ImagexTest extends ImagexTestCase
 		$sources = $this->imagex(['formats' => ['originalformat', 'webp'], 'addOriginalFormatAsSource' => true])->getPictureSources();
 
 		$this->assertSame(['image/jpeg', 'image/webp'], array_column($sources, 'type'));
+	}
+
+	public function testOriginalformatIsLeftOutWhenItMatchesAConfiguredFormat()
+	{
+		imagewebp(imagecreatetruecolor(1600, 1200), $this->root . '/content/test/image.webp');
+
+		$sources = $this->imagex(['image' => $this->image('image.webp'), 'addOriginalFormatAsSource' => true])->getPictureSources();
+
+		$this->assertSame(['image/avif', 'image/webp'], array_column($sources, 'type'));
+	}
+
+	public function testOriginalformatFirstWinsOverAMatchingConfiguredFormat()
+	{
+		imagewebp(imagecreatetruecolor(1600, 1200), $this->root . '/content/test/image.webp');
+
+		$sources = $this->imagex(['image' => $this->image('image.webp'), 'formats' => ['originalformat', 'webp']])->getPictureSources();
+
+		$this->assertSame(['image/webp'], array_column($sources, 'type'));
+	}
+
+	public function testCompareFormatsKeepsTheOriginalFormatWhenItMatchesASkippedFormat()
+	{
+		imagewebp(imagecreatetruecolor(1600, 1200), $this->root . '/content/test/image.webp');
+		$this->app(['timnarr.imagex.addOriginalFormatAsSource' => true]);
+
+		$sources = $this->pinnedImagex(['image.webp' => 'originalformat'], ['image' => $this->image('image.webp')])->getPictureSources();
+
+		$this->assertSame(['image/webp'], array_column($sources, 'type'));
 	}
 
 	public function testCustomLazyLoadingOptionOverridesGlobalOption()

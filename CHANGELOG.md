@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- A user-supplied `id` of `'0'` on the `<img>` was ignored for the art-direction and focus styles: the CSS targeted a generated id instead.
+- `addOriginalFormatAsSource` (or `'originalformat'` in `formats`) no longer adds a second `<source>` of the same type when the image's own format is also a configured format (e.g. a WebP upload with `'webp'` in `formats`). The first one in the `formats` order is kept.
+
 ## [0.6.0-beta.3] - November 25, 2026
 
 Third beta for Kirby 6, to test against the stable Kirby 6.0.0 release before tagging `0.6.0`. Install it with `composer require timnarr/kirby-imagex:^0.6@beta`. For Kirby 5, stay on `0.5.x`. When updating from `0.5.x`, read the `0.6.0-beta.1` and `0.6.0-beta.2` entries: they contain breaking changes and a migration guide.

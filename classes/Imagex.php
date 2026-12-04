@@ -673,10 +673,11 @@ class Imagex implements JsonSerializable
 	 */
 	private function resolveArtDirectionId(): string
 	{
-		$userId = mergeHTMLAttributes($this->imgAttributes, $this->loading)['id'] ?? null;
+		$userId = (string)(mergeHTMLAttributes($this->imgAttributes, $this->loading)['id'] ?? '');
 
-		if ($userId) {
-			return (string)$userId;
+		// Not a truthy check: '0' is a valid id
+		if ($userId !== '') {
+			return $userId;
 		}
 
 		return $this->artDirectionId ??= 'imagex-' . substr(hash('xxh3', uniqid('', true)), 0, 8);
@@ -937,11 +938,16 @@ class Imagex implements JsonSerializable
 	 * An art-directed entry with its own image gets its own format decision. Without
 	 * one, it follows the main image's decision, so no extra thumbs are compared.
 	 *
+	 * 'originalformat' resolves per image, so it can match a configured format (e.g. a
+	 * WebP upload with 'webp' in formats). Only the first <source> per type is kept:
+	 * browsers would never pick the second.
+	 *
 	 * @param array|null $source A validated artDirection source, or null for the main image.
 	 * @return array HTML attributes for the source's <source> elements.
 	 */
 	private function getSourcesPerFormat(array|null $source = null): array
 	{
+		$image = $source['image'] ?? $this->image;
 		$sources = [];
 
 		foreach ($this->formats as $format) {
@@ -949,12 +955,14 @@ class Imagex implements JsonSerializable
 				? $this->isFormatSkipped($format, $source['image'], $source['ratio'])
 				: $this->isFormatSkipped($format);
 
-			if (!$isSkipped) {
-				$sources[] = $this->getSourceAttributes($format, $source);
+			$resolvedFormat = $format === 'originalformat' ? normalizeFormat($image->extension()) : $format;
+
+			if (!$isSkipped && !isset($sources[$resolvedFormat])) {
+				$sources[$resolvedFormat] = $this->getSourceAttributes($format, $source);
 			}
 		}
 
-		return $sources;
+		return array_values($sources);
 	}
 
 	/**
