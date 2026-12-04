@@ -51,7 +51,7 @@ declare(strict_types=1);
 			'no_unneeded_control_parentheses' => true,
 			'no_unused_imports' => true,
 			'no_useless_return' => true,
-			'ordered_imports' => ['sort_algorithm' => 'alpha'],
+			'ordered_imports' => ['sort_algorithm' => 'alpha', 'imports_order' => ['class', 'function', 'const']],
 			// 'phpdoc_add_missing_param_annotation' => ['only_untyped' => false], // adds params in the wrong order
 			'phpdoc_align' => ['align' => 'left'],
 			'phpdoc_indent' => true,
