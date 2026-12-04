@@ -145,16 +145,7 @@ class ImagexTest extends ImagexTestCase
 	{
 		// Regression test: for a WebP upload with 'webp' in formats, the 'default-webp'
 		// preset overwrote the base preset used by the <img>
-		imagewebp(imagecreatetruecolor(1600, 1200), $this->root . '/content/test/image.webp');
-		$preset = fn (array $options = []) => [
-			'400w' => ['width' => 400, ...$options],
-			'800w' => ['width' => 800, ...$options],
-		];
-		$this->app(['thumbs' => ['srcsets' => [
-			'default' => $preset(),
-			'default-webp' => $preset(['format' => 'webp', 'quality' => 50]),
-			'default-avif' => $preset(['format' => 'avif']),
-		]]]);
+		$this->webpUploadWithQualityPreset();
 
 		$imagex = $this->imagex(['image' => $this->image('image.webp')]);
 		$img = $imagex->getImgAttributes();
@@ -645,20 +636,36 @@ class ImagexTest extends ImagexTestCase
 
 	public function testOriginalformatIsLeftOutWhenItMatchesAConfiguredFormat()
 	{
-		imagewebp(imagecreatetruecolor(1600, 1200), $this->root . '/content/test/image.webp');
+		$this->webpUploadWithQualityPreset();
 
 		$sources = $this->imagex(['image' => $this->image('image.webp'), 'addOriginalFormatAsSource' => true])->getPictureSources();
 
 		$this->assertSame(['image/avif', 'image/webp'], array_column($sources, 'type'));
+		// The 'webp' source comes first, so its preset is kept, not the base preset of 'originalformat'
+		$this->assertStringContainsString('-q50', $sources[1]['srcset']);
 	}
 
 	public function testOriginalformatFirstWinsOverAMatchingConfiguredFormat()
 	{
-		imagewebp(imagecreatetruecolor(1600, 1200), $this->root . '/content/test/image.webp');
+		$this->webpUploadWithQualityPreset();
 
 		$sources = $this->imagex(['image' => $this->image('image.webp'), 'formats' => ['originalformat', 'webp']])->getPictureSources();
 
 		$this->assertSame(['image/webp'], array_column($sources, 'type'));
+		$this->assertStringNotContainsString('-q50', $sources[0]['srcset']);
+	}
+
+	public function testOriginalformatOfAnArtDirectedImageIsLeftOutWhenItMatchesAConfiguredFormat()
+	{
+		$this->webpUploadWithQualityPreset();
+
+		$sources = $this->imagex([
+			'addOriginalFormatAsSource' => true,
+			'artDirection' => [['media' => '(width >= 800px)', 'image' => $this->image('image.webp')]],
+		])->getPictureSources();
+
+		// The art-directed WebP has no extra <source>, the JPEG main image keeps its own
+		$this->assertSame(['image/avif', 'image/webp', 'image/avif', 'image/webp', 'image/jpeg'], array_column($sources, 'type'));
 	}
 
 	public function testCompareFormatsKeepsTheOriginalFormatWhenItMatchesASkippedFormat()
@@ -677,5 +684,23 @@ class ImagexTest extends ImagexTestCase
 
 		$this->assertMatchesRegularExpression('/<img [^>]*src="\/media\//', $html);
 		$this->assertDoesNotMatchRegularExpression('/<img [^>]*srcset=/', $html);
+	}
+
+	/**
+	 * Adds an image.webp upload and a 'default-webp' preset with quality 50, so its
+	 * thumbs ('-q50') can be told apart from the base preset's.
+	 */
+	private function webpUploadWithQualityPreset(): void
+	{
+		imagewebp(imagecreatetruecolor(1600, 1200), $this->root . '/content/test/image.webp');
+		$preset = fn (array $options = []) => [
+			'400w' => ['width' => 400, ...$options],
+			'800w' => ['width' => 800, ...$options],
+		];
+		$this->app(['thumbs' => ['srcsets' => [
+			'default' => $preset(),
+			'default-webp' => $preset(['format' => 'webp', 'quality' => 50]),
+			'default-avif' => $preset(['format' => 'avif']),
+		]]]);
 	}
 }
