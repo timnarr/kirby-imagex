@@ -390,4 +390,16 @@ class OptionsTest extends ImagexTestCase
 
 		$this->imagex();
 	}
+
+	#[IgnoreDeprecations]
+	public function testDeprecatedOriginalformatStillWorks()
+	{
+		$this->app(['debug' => true]);
+
+		$this->expectUserDeprecationMessage("[kirby-imagex] The format 'originalformat' is deprecated. Use 'original' instead.");
+
+		$sources = $this->imagex(['formats' => ['webp', 'originalformat']])->getPictureSources();
+
+		$this->assertSame(['image/webp', 'image/jpeg'], array_column($sources, 'type'));
+	}
 }

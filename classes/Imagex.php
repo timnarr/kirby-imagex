@@ -501,7 +501,7 @@ class Imagex implements JsonSerializable
 		$srcsetValue = $image->srcset($srcsetPreset);
 		['width' => $width, 'height' => $height] = A::first($srcsetPreset);
 
-		if ($format === 'originalformat') {
+		if ($format === 'original') {
 			$format = normalizeFormat($image->extension());
 		}
 
@@ -537,7 +537,7 @@ class Imagex implements JsonSerializable
 	 * An art-directed entry with its own image gets its own format decision. Without
 	 * one, it follows the main image's decision, so no extra thumbs are compared.
 	 *
-	 * 'originalformat' resolves per image, so it can match a configured format (e.g. a
+	 * 'original' resolves per image, so it can match a configured format (e.g. a
 	 * WebP upload with 'webp' in formats). Only the first <source> per type is kept:
 	 * browsers would never pick the second.
 	 *
@@ -554,7 +554,7 @@ class Imagex implements JsonSerializable
 				? $this->isFormatSkipped($format, $source['image'], $source['ratio'])
 				: $this->isFormatSkipped($format);
 
-			$resolvedFormat = $format === 'originalformat' ? normalizeFormat($image->extension()) : $format;
+			$resolvedFormat = $format === 'original' ? normalizeFormat($image->extension()) : $format;
 
 			if (!$isSkipped && !isset($sources[$resolvedFormat])) {
 				$sources[$resolvedFormat] = $this->getSourceAttributes($format, $source);

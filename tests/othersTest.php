@@ -121,11 +121,11 @@ class OthersTest extends TestCase
 	{
 		// Regression test: with 3+ formats, every format preceding the smallest
 		// one must be skipped, not just the format immediately before it.
-		$formats = ['avif', 'webp', 'originalformat'];
+		$formats = ['avif', 'webp', 'original'];
 
-		$this->assertTrue(isFormatSkippable('avif', $formats, 'originalformat'));
-		$this->assertTrue(isFormatSkippable('webp', $formats, 'originalformat'));
-		$this->assertFalse(isFormatSkippable('originalformat', $formats, 'originalformat'));
+		$this->assertTrue(isFormatSkippable('avif', $formats, 'original'));
+		$this->assertTrue(isFormatSkippable('webp', $formats, 'original'));
+		$this->assertFalse(isFormatSkippable('original', $formats, 'original'));
 	}
 
 	public function testResolveCompareFormatsWeightsRejectsInvalidType()

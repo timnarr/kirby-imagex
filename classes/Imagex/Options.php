@@ -156,7 +156,7 @@ final class Options
 
 	/**
 	 * Get the srcset preset name for a format, e.g. 'my-srcset-webp' for 'webp'.
-	 * 'originalformat' uses the base preset.
+	 * 'original' uses the base preset.
 	 *
 	 * @param string $format The format, as listed in the formats option.
 	 * @return string The preset name in 'thumbs.srcsets'.
@@ -168,7 +168,7 @@ final class Options
 
 	private static function presetNameFor(string $srcset, string $format): string
 	{
-		return $format === 'originalformat' ? $srcset : $srcset . '-' . $format;
+		return $format === 'original' ? $srcset : $srcset . '-' . $format;
 	}
 
 	/**
@@ -402,11 +402,13 @@ final class Options
 
 	/**
 	 * Resolves the formats to render <source> elements for: normalized, unique,
-	 * in configured order, plus 'originalformat' if addOriginalFormatAsSource is set.
+	 * in configured order, plus 'original' if addOriginalFormatAsSource is set.
+	 * 'originalformat', the old name of 'original', still works, with a deprecation
+	 * warning in debug mode.
 	 *
 	 * @param mixed $configFormats Formats from the snippet option or the plugin config.
 	 * @param string $label Name of the option for error messages.
-	 * @param bool $addOriginalFormatAsSource Whether to append 'originalformat'.
+	 * @param bool $addOriginalFormatAsSource Whether to append 'original'.
 	 * @return array List of format names.
 	 * @throws InvalidArgumentException If it isn't an array of non-empty strings.
 	 */
@@ -418,9 +420,18 @@ final class Options
 			throw new InvalidArgumentException("[kirby-imagex] {$label} must be an array of format names (e.g. ['avif', 'webp']).");
 		}
 
-		$formats = $addOriginalFormatAsSource ? [...$configFormats, 'originalformat'] : $configFormats;
+		$formats = array_map(normalizeFormat(...), $configFormats);
 
-		return array_values(array_unique(array_map(normalizeFormat(...), $formats)));
+		if (in_array('originalformat', $formats, true)) {
+			Helpers::deprecated("[kirby-imagex] The format 'originalformat' is deprecated. Use 'original' instead.");
+			$formats = array_map(fn (string $format) => $format === 'originalformat' ? 'original' : $format, $formats);
+		}
+
+		if ($addOriginalFormatAsSource) {
+			$formats[] = 'original';
+		}
+
+		return array_values(array_unique($formats));
 	}
 
 	/**
@@ -466,7 +477,7 @@ final class Options
 
 		$presets = [];
 
-		// 'originalformat' shares the base preset
+		// 'original' shares the base preset
 		foreach ([$srcset, ...$presetNames] as $name) {
 			$presets[$name] ??= $normalize($name);
 		}
