@@ -375,6 +375,7 @@ There's one link per source and only one format, so the browser doesn't download
 - **Mutually exclusive media.** `<picture>` uses the first matching `<source>`, but every preload link with a matching `media` is fetched. So Imagex extends the `media` of each `artDirection` entry to exclude all earlier ones, and the main image only matches when no entry does. Earlier conditions are negated in range syntax where possible (`(width >= 800px)` or `(min-width: 800px)` → `(width < 800px)`), otherwise with `not (…)`.
 - **`imagesizes` is the `<source>`'s `sizes`**: the [`sizes` option](#sizes), or a `sizes` in `attributes.sources` or an `artDirection` entry's `attributes`. Without it, it's `100vw`.
 - **No `href`.** Browsers without `imagesrcset` support skip the link instead of fetching an image that might not be used. Only images without any `srcset` get an `href`: files Kirby can't resize, e.g. SVGs, or no formats combined with `srcsetInImg: false`.
+- **`crossorigin` and `referrerpolicy` come from the `<img>`**, e.g. from `attributes.img`. The browser only reuses a preloaded file if the request matches, otherwise it downloads the image twice.
 - `fetchpriority="high"` is set on every link.
 
 See the [preload links example](/docs/examples/preload-links.md).

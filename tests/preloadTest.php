@@ -115,6 +115,8 @@ class PreloadTest extends TestCase
 				'media' => '(width >= 800px)',
 				'type' => 'image/avif',
 				'fetchpriority' => 'high',
+				'crossorigin' => null,
+				'referrerpolicy' => null,
 			],
 			[
 				'rel' => 'preload',
@@ -125,8 +127,21 @@ class PreloadTest extends TestCase
 				'media' => '(width < 800px)',
 				'type' => 'image/avif',
 				'fetchpriority' => 'high',
+				'crossorigin' => null,
+				'referrerpolicy' => null,
 			],
 		], $links);
+	}
+
+	public function testBuildPreloadLinksCopyCrossoriginAndReferrerpolicyFromTheImg()
+	{
+		$links = buildPreloadLinks(
+			[['type' => 'image/avif', 'srcset' => 'image.avif 400w']],
+			['src' => 'image.jpg', 'crossorigin' => 'anonymous', 'referrerpolicy' => 'no-referrer']
+		);
+
+		$this->assertSame('anonymous', $links[0]['crossorigin']);
+		$this->assertSame('no-referrer', $links[0]['referrerpolicy']);
 	}
 
 	public function testBuildPreloadLinksFallsBackToImgSrcset()

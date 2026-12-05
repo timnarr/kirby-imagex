@@ -23,6 +23,7 @@ All notable changes to this project will be documented in this file.
 - Errors for `ratio`, `preset`, `focusPoint` and `preload` follow the `Option 'x' must be …` format of the other options, and name a deprecated option as you passed it, e.g. `Option 'focus' (now 'focusPoint') must be a boolean`.
 
 ### Fixed
+- Preload links copy `crossorigin` and `referrerpolicy` from the `<img>`. With `crossorigin` set via `attributes.img`, e.g. for images from a CDN, the browser couldn't reuse the preloaded file and downloaded the image twice.
 - A user-supplied `id` of `'0'` on the `<img>` was ignored for the art-direction and focus styles: the CSS targeted a generated id instead.
 - `addOriginalFormatAsSource` (or `'originalformat'` in `formats`) no longer adds a second `<source>` of the same type when the image's own format is also a configured format (e.g. a WebP upload with `'webp'` in `formats`). The first one in the `formats` order is kept.
 

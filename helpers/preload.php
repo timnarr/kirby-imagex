@@ -146,6 +146,8 @@ function exclusiveMediaConditions(array $mediaList): array
  * exclusiveMediaConditions()), so only the image <picture> uses is fetched.
  * `imagesizes` is the source's own `sizes`: a <source> doesn't inherit the
  * <img>'s `sizes`, and the link must pick the same candidate as <picture>.
+ * `crossorigin` and `referrerpolicy` are copied from the <img>: otherwise the
+ * request doesn't match and the image is downloaded twice.
  *
  * Without a default <source> (no formats, or an image Kirby can't resize),
  * the default link uses the <img>'s srcset. There's no `href`, unless the <img>
@@ -191,6 +193,9 @@ function buildPreloadLinks(array $pictureSources, array $imgAttributes): array
 			'media' => $media[$key],
 			'type' => $source['type'] ?? null,
 			'fetchpriority' => 'high',
+			// The browser only reuses the preloaded file if the request matches the <img>'s
+			'crossorigin' => $imgAttributes['crossorigin'] ?? null,
+			'referrerpolicy' => $imgAttributes['referrerpolicy'] ?? null,
 		];
 	}
 
