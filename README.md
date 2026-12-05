@@ -473,7 +473,7 @@ Then use the same nonce in your CSP header, e.g. `style-src 'nonce-<?= $kirby->n
 
 Every `<style>` element gets the nonce. A `style` attribute can't carry one, so with a nonce, the focus point moves from the `style` attribute into the `<style>` element. Styles you pass yourself in `attributes` stay inline, so use classes instead. In [JSON](#json-output), the focus styles move into `artDirectionStyles`; add the nonce yourself when you output them.
 
-⚠️ **Kirby's page cache:** A nonce must change with every request. A cached page keeps the nonce of the request that filled the cache, so the browser blocks the styles. Exclude pages with nonces from the [page cache](https://getkirby.com/docs/guide/cache#caching-pages), or use a CSP without nonces for cached pages.
+⚠️ **Kirby's page cache:** A nonce must change with every request. A cached page keeps the nonce of the request that filled the cache, so the browser blocks the styles. Exclude pages with nonces from the [page cache](https://getkirby.com/docs/guide/cache#caching-pages), or send cached pages a CSP that allows inline styles without a nonce: `style-src 'self' 'unsafe-inline'`. Browsers ignore `'unsafe-inline'` as soon as `style-src` contains a nonce, so the header must not have one.
 
 ## SVGs and Animated GIFs
 **Files Kirby can't resize**, like SVGs, are output as they are, in a plain `<img>`:
