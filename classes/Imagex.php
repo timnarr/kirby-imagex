@@ -335,7 +335,7 @@ class Imagex implements JsonSerializable
 	 *
 	 * @return bool True to render it inline.
 	 */
-	public function getInlineStyles(): bool
+	public function rendersStylesInline(): bool
 	{
 		return $this->options->inlineStyles;
 	}

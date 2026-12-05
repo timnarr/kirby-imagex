@@ -469,7 +469,7 @@ These parts are covered by semantic versioning. Breaking changes are listed in t
 - The [JSON structure](#json-output) of `imagex-picture-json`
 - The [global options](#global-options)
 - The [file methods](#file-methods) `imagex()` and `thumbRatio()`
-- The `TimNarr\Imagex` class: its constructor (same options as the snippets), `getPictureAttributes()`, `getPictureSources()`, `getImgAttributes()`, `getArtDirectionStyles()`, `getInlineStyles()`, `getNonce()`, `getPreloadLinks()` and `toArray()`, the constants `PRELOAD_STACK` and `STYLE_STACK`, rendering it as a string (`echo`) and `json_encode()`
+- The `TimNarr\Imagex` class: its constructor (same options as the snippets), `getPictureAttributes()`, `getPictureSources()`, `getImgAttributes()`, `getArtDirectionStyles()`, `rendersStylesInline()`, `getNonce()`, `getPreloadLinks()` and `toArray()`, the constants `PRELOAD_STACK` and `STYLE_STACK`, rendering it as a string (`echo`) and `json_encode()`
 - The template stacks `imagex-preloads` and `imagex-styles`
 
 The attribute getters return arrays for Kirby's `attr()`, keyed by attribute name. `getPictureSources()` and `getPreloadLinks()` return a list of them, in output order. Within an attribute array:

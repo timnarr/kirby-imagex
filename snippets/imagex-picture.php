@@ -25,7 +25,7 @@ foreach ($preloadLinks as $link) {
 }
 
 // Unless rendered inline, the <style> element goes into the stack as well
-if ($styleElement !== null && !$imagex->getInlineStyles()) {
+if ($styleElement !== null && !$imagex->rendersStylesInline()) {
 	push(Imagex::STYLE_STACK, $styleElement);
 	$styleElement = null;
 }
