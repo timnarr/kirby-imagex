@@ -40,6 +40,10 @@ jobs:
       run: composer install --prefer-dist --no-progress
 
     - name: Run lint
+      # Code style doesn't depend on the runtime, and PHP CS Fixer recommends
+      # running on the lowest supported PHP version (it also lags behind new
+      # PHP releases). 8.4 is the lowest version the dev toolchain installs on.
+      if: matrix.php-version == '8.4'
       run: composer run-script lint
 
     - name: Run tests
