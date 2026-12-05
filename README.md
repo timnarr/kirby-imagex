@@ -93,7 +93,7 @@ Output, with shortened URLs:
 </picture>
 ```
 
-The browser picks AVIF if it supports it, otherwise WebP, otherwise the JPEG of the `<img>`. From that format it loads the width that fits `sizes`. That's it: only `image` is required, everything else has [defaults](#snippet-options). To add a `<figure>` or a caption, wrap the snippet in your own markup.
+The browser picks AVIF if it supports it, otherwise WebP, otherwise the JPEG/PNG of the `<img>`. From that format it loads the width that fits `sizes`. That's it: only `image` is required, everything else has [defaults](#snippet-options). To add a `<figure>` or a caption, wrap the snippet in your own markup.
 
 ## Ratios and Srcset Presets
 Pass `ratio` as `x/y`, e.g. `'16/9'`. Every thumb is cropped to it, and `width` and `height` follow:
