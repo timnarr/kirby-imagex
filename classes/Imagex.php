@@ -97,7 +97,7 @@ class Imagex implements JsonSerializable
 			return self::$rendering;
 		}
 
-		return new static(array_intersect_key($vars, Options::DEFAULTS));
+		return new static(array_intersect_key($vars, array_flip(Options::names())));
 	}
 
 	/**
@@ -135,7 +135,7 @@ class Imagex implements JsonSerializable
 		['x' => $ratioX, 'y' => $ratioY] = getAspectRatio($ratio ?? $this->options->ratio, $image ?? $this->options->image);
 		$presets = $this->dynamicSrcsetPresets["{$ratioX}/{$ratioY}"] ??= addRatioBasedHeightToSrcsetPreset($this->options->srcsetPresets, $ratioX, $ratioY);
 
-		return $presets[$format === null ? $this->options->srcset : $this->options->presetName($format)];
+		return $presets[$format === null ? $this->options->preset : $this->options->presetName($format)];
 	}
 
 	/**
@@ -296,7 +296,7 @@ class Imagex implements JsonSerializable
 	 * differs from the default; if none does, no CSS (and no id) is generated.
 	 *
 	 * `media` is developer-supplied CSS syntax (e.g. '(width >= 800px)'), passed
-	 * through as-is like `ratio`/`srcset` elsewhere in Imagex — it can't be escaped
+	 * through as-is like `ratio`/`preset` elsewhere in Imagex — it can't be escaped
 	 * without breaking valid media-query syntax, so it must not be built from
 	 * untrusted/content-field input. `focus` values, which do come from a
 	 * Panel-editable content field, are validated in resolveFocusValue().

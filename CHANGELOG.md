@@ -16,6 +16,7 @@ All notable changes to this project will be documented in this file.
 - `preload: true` now sets `loading` to `'eager'`, so you don't have to pass both. Previously it threw an error without `'loading' => 'eager'`. An explicit `'loading' => 'lazy'` still throws.
 - Deprecated the snippet option `compareFormatsWeights`: pass the weights to `compareFormats` instead. Migration: `'compareFormats' => true, 'compareFormatsWeights' => 'desktop'` becomes `'compareFormats' => 'desktop'`. The global option `compareFormatsWeights` stays. The old snippet option still works, with a deprecation warning in debug mode.
 - Errors for invalid weights name the option they come from, e.g. `Option 'compareFormats' has an unknown weights preset 'mobil'`.
+- Renamed the snippet option `srcset` to `preset`: it's the name of a srcset preset, and `srcset` was easy to mix up with the HTML attribute in `attributes.img.srcset`. Migration: `'srcset' => 'my-srcset'` becomes `'preset' => 'my-srcset'`. The old name still works, with a deprecation warning in debug mode, and will be removed in a future release. Passing both throws.
 
 ### Fixed
 - A user-supplied `id` of `'0'` on the `<img>` was ignored for the art-direction and focus styles: the CSS targeted a generated id instead.

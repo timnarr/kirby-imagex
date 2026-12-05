@@ -32,7 +32,7 @@ return [
 <?php
 $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg` and aspect ratio of 1/1
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '3/2', // and we set it to 3/2
   'artDirection' => [
     [
@@ -93,7 +93,7 @@ $options = [
 <?php
 $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg` and aspect ratio of 1/1
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '3/2', // and we set it to 3/2
   'artDirection' => [
     [
@@ -156,7 +156,7 @@ falls back to main image), while another breakpoint uses a completely different 
 <?php
 $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg`, portrait photo
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '3/4', // portrait on mobile
   'artDirection' => [
     [
@@ -190,7 +190,7 @@ the result in a `<style>` tag, so the `<img>` follows whichever art-directed sou
 <?php
 $options = [
   'image' => $image->toFile(), // portrait crop, focus point set in the panel
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '3/4',
   'focus' => true, // apply focus point as object-position, and keep it in sync per source
   'artDirection' => [

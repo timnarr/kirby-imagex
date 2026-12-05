@@ -65,7 +65,7 @@ Every global option except `cache` and `stack` can be overridden for a single im
 | `relativeUrls` | `false` | Boolean | Output root-relative image URLs (`/media/…`) when active. Only the origin of your site URL is removed, so subfolder installs and multi-language sites keep working. |
 | `stack` | `null` | String or `null` | Name of a Kirby [template stack](#head-elements-via-template-stacks) in your `<head>` (e.g. `'imagex-head'`). When set, Imagex pushes its `<style>` elements and preload links into it instead of rendering styles next to the `<picture>`. Required for the `preload` snippet option. |
 
-`customLazyloading` and `noSrcsetInImg` were renamed to `customLazyLoading` and `srcsetInImg` (with the opposite value), and the format `'originalformat'` to `'original'`. `addOriginalFormatAsSource` is deprecated: add `'original'` to `formats` instead. The snippet option `compareFormatsWeights` is deprecated as well: pass the weights to `compareFormats`. The old names still work, with a deprecation warning in debug mode, but will be removed in a future release.
+`customLazyloading` and `noSrcsetInImg` were renamed to `customLazyLoading` and `srcsetInImg` (with the opposite value), and the format `'originalformat'` to `'original'`. `addOriginalFormatAsSource` is deprecated: add `'original'` to `formats` instead. The snippet option `compareFormatsWeights` is deprecated as well: pass the weights to `compareFormats`. The snippet option `srcset` was renamed to `preset`. The old names still work, with a deprecation warning in debug mode, but will be removed in a future release.
 
 ## Adjust Kirby's Thumbs Config and Add Srcset Presets
 The srcset configuration is still set up as you know it from Kirby, [like described here](https://getkirby.com/docs/reference/objects/cms/file/srcset#define-presets__extended-example).
@@ -139,7 +139,7 @@ $options = [
     ],
   ],
   'ratio' => '16/9',
-  'srcset' => 'my-srcset',
+  'preset' => 'my-srcset',
   'loading' => 'lazy',
 ];
 ?>
@@ -179,7 +179,7 @@ If you need JSON output instead of HTML markup (for headless CMS setups, API end
 $options = [
   'image' => $image->toFile(),
   'ratio' => '16/9',
-  'srcset' => 'my-srcset',
+  'preset' => 'my-srcset',
   // ... all other options work the same
 ];
 
@@ -212,7 +212,7 @@ Only `image` is required — everything else has sane defaults. The same options
 | ------ | ------- | ---- | ----------- |
 | `image` | – | File-Object | Required. Your initial image. Be sure to return a file object here: `$imageField->toFile()`. |
 | `loading` | `'lazy'`, `'eager'` with `preload` | String | Set to `'eager'` or `'lazy'`. If an image is placed "above-the-fold" it should use `'eager'`. When `'eager'`, Imagex disables lazy loading and sets `fetchpriority="high"` automatically. You can add your logic here to determine if an image is critical, for example: Let the editor choose in the panel by adding a toggle field or query the index of your image blocks. |
-| `srcset` | `'default'` | String | Name of the srcset preset (e.g. `'my-srcset'`, without format suffix), configured in [Kirby's config](#adjust-kirbys-thumbs-config-and-add-srcset-presets). Imagex automatically resolves the format-specific variants (`my-srcset-webp`, `my-srcset-avif`) — you only pass the base name. |
+| `preset` | `'default'` | String | Name of the srcset preset (e.g. `'my-srcset'`, without format suffix), configured in [Kirby's config](#adjust-kirbys-thumbs-config-and-add-srcset-presets). Imagex automatically resolves the format-specific variants (`my-srcset-webp`, `my-srcset-avif`) — you only pass the base name. |
 | `ratio` | `'intrinsic'` | String | Set the desired aspect ratio here. Can be omitted, default is `intrinsic`, which means the ratio of the provided image is used. Pass your ratio in this format: `x/y`. |
 | `sizes` | `null` | String | The [`sizes`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img#sizes) of the `<img>` and every `<source>`, e.g. `'(width >= 800px) 50vw, 100vw'`. A `<source>` doesn't inherit the `<img>`'s `sizes`, so set it here instead of per element. A `sizes` in `attributes` overrides it for that element. Also used for the `imagesizes` of [preload links](#preload-links). |
 | `attributes` | `[]` | Array | HTML attributes grouped by element: `picture`, `img`, `sources`. Each can be flat (auto-converted to `shared`) or use the full `shared`/`eager`/`lazy` structure for loading-mode-specific attributes. Other keys (e.g. `image` instead of `img`) throw an error. |
@@ -229,7 +229,7 @@ Only `image` is required — everything else has sane defaults. The same options
 $options = [
   'image' => $image->toFile(),
   'loading' => $isCritical ? 'eager' : 'lazy',
-  'srcset' => 'my-srcset',
+  'preset' => 'my-srcset',
   'ratio' => '1/1',
   'focus' => true, // apply the image's focus point as object-position
   'sizes' => '760px', // for the <img> and every <source>
@@ -306,7 +306,7 @@ $options = [
       'alt' => $image->alt(),
     ],
   ],
-  'srcset' => 'my-srcset',
+  'preset' => 'my-srcset',
 ];
 
 snippet('imagex-picture', $options);
@@ -324,7 +324,7 @@ Kirby's native `focus` content field is already used by `thumb(['crop' => true])
 $options = [
   'image' => $image->toFile(),
   'ratio' => '1/1',
-  'srcset' => 'my-srcset',
+  'preset' => 'my-srcset',
   'focus' => true,
 ];
 ?>
@@ -344,7 +344,7 @@ To keep the `<img>` visually in sync, call `$imagex->getArtDirectionStyles()` �
 $options = [
   'image' => $image->toFile(),
   'ratio' => '3/2',
-  'srcset' => 'my-srcset',
+  'preset' => 'my-srcset',
   'focus' => true,
   'artDirection' => [
     [
@@ -485,7 +485,7 @@ $ratio = '16/9';
 $options = [
   'image' => $image->toFile(),
   'ratio' => $ratio,
-  'srcset' => 'my-srcset',
+  'preset' => 'my-srcset',
   'attributes' => [
     'img' => [
       'shared' => [

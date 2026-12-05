@@ -23,7 +23,7 @@ return [
 ### Snippet Options
 ```php
 'image' => $image->toFile(),
-'srcset' => 'imagex-demo',
+'preset' => 'imagex-demo',
 'ratio' => '3/2',
 'sizes' => '400px',
 'artDirection' => [
@@ -218,7 +218,7 @@ return [
 ```php
 $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg` where avif is smaller than webp
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '3/2',
   'compareFormats' => true,
   'artDirection' => [

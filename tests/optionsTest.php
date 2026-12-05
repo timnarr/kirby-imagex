@@ -521,4 +521,38 @@ class OptionsTest extends ImagexTestCase
 
 		$this->imagex();
 	}
+
+	public function testPresetOptionPicksTheSrcsetPreset()
+	{
+		$this->app(['thumbs' => ['srcsets' => ['small' => [200], 'default' => [400]]]]);
+
+		$this->assertSame(200, $this->imagex(['preset' => 'small', 'formats' => []])->getImgAttributes()['width']);
+	}
+
+	#[IgnoreDeprecations]
+	public function testDeprecatedSrcsetOptionStillWorks()
+	{
+		$this->app(['debug' => true, 'thumbs' => ['srcsets' => ['small' => [200], 'default' => [400]]]]);
+
+		$this->expectUserDeprecationMessage("[kirby-imagex] The option 'srcset' is deprecated. Use 'preset' instead.");
+
+		$this->assertSame(200, $this->imagex(['preset' => null, 'srcset' => 'small', 'formats' => []])->getImgAttributes()['width']);
+	}
+
+	public function testDeprecatedSrcsetOptionWorksInSnippets()
+	{
+		$this->app(['thumbs' => ['srcsets' => ['small' => [200], 'default' => [400]]]]);
+
+		$html = snippet('imagex-picture', ['image' => $this->image(), 'srcset' => 'small', 'formats' => []], return: true);
+
+		$this->assertMatchesRegularExpression('/<img [^>]*width="200"/', $html);
+	}
+
+	public function testRenamedOptionAndItsOldNameThrow()
+	{
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage("Options 'preset' and 'srcset' are both set. 'srcset' is the deprecated name of 'preset': remove it.");
+
+		$this->imagex(['srcset' => 'default']);
+	}
 }

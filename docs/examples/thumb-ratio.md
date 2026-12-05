@@ -32,7 +32,7 @@ $image = $page->cover()->toFile(); // a files field (not 'image': $page->image()
 
 $options = [
   'image' => $image,
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => $ratio,
   'attributes' => [
     'img' => [
@@ -66,7 +66,7 @@ $image = $page->cover()->toFile(); // a files field (not 'image': $page->image()
 
 $options = [
   'image' => $image,
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => $ratio, // browsers see 16:9
   'attributes' => [
     'img' => [

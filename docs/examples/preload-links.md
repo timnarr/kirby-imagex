@@ -32,7 +32,7 @@ return [
 <?php
 $options = [
   'image' => $image->toFile(),
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '3/2',
   'preload' => true, // also sets 'loading' => 'eager'
   'sizes' => '100vw', // for the <img>, every <source> and the preload links

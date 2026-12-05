@@ -29,7 +29,7 @@ return [
 <?php
 $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg` with 16/9 aspect ratio
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '16/9',
   'sizes' => '(width >= 800px) 400px, 100vw', // for the <img> and every <source>
   'attributes' => [
@@ -59,7 +59,7 @@ $data = json_decode($json, true);
 In PHP, you don't need the JSON detour: `$file->imagex()` returns the same data as an array, and `json_encode()` gives the same JSON as the snippet.
 
 ```php
-$data = $image->toFile()->imagex(['srcset' => 'imagex-demo', 'ratio' => '16/9'])->toArray();
+$data = $image->toFile()->imagex(['preset' => 'imagex-demo', 'ratio' => '16/9'])->toArray();
 ```
 
 ### JSON Output
@@ -120,7 +120,7 @@ When using `artDirection`, `sources` lists each art-directed entry in all format
 ```php
 $options = [
   'image' => $image->toFile(),
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '3/2',
   'artDirection' => [
     [

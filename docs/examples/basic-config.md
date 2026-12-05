@@ -28,7 +28,7 @@ return [
 <?php
 $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg` and aspect ratio of 1/1
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
 ];
 ?>
 
@@ -69,7 +69,7 @@ $options = [
 <?php
 $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg` and aspect ratio of 1/1
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '16/9',
   'sizes' => '(width >= 800px) 400px, 100vw', // for the <img> and every <source>
   'attributes' => [
@@ -128,7 +128,7 @@ $options = [
 <?php
 $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg` and aspect ratio of 1/1
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '16/9',
   'sizes' => '(width >= 800px) 400px, 100vw', // for the <img> and every <source>
   'attributes' => [

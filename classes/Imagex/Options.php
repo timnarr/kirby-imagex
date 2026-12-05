@@ -41,13 +41,19 @@ final class Options
 		// null: 'eager' with preload, otherwise 'lazy'
 		'loading' => null,
 		'nonce' => null,
+		// Name of the base srcset preset in 'thumbs.srcsets'
+		'preset' => 'default',
 		'preload' => false,
 		'ratio' => 'intrinsic',
 		'relativeUrls' => null,
 		// The `sizes` of the <img> and every <source>
 		'sizes' => null,
-		'srcset' => 'default',
 		'srcsetInImg' => null,
+	];
+
+	/** Renamed options, keyed by their new name: the old name. The old name still works, with a deprecation warning. */
+	private const RENAMED_OPTIONS = [
+		'preset' => 'srcset',
 	];
 
 	/** Renamed global options, keyed by their new name: [old name, whether its value is the opposite]. */
@@ -69,7 +75,7 @@ final class Options
 		public readonly File $image,
 		public readonly string $loading,
 		public readonly string $ratio,
-		public readonly string $srcset,
+		public readonly string $preset,
 		public readonly bool $compareFormats,
 		public readonly bool $focus,
 		public readonly string|null $nonce,
@@ -135,13 +141,13 @@ final class Options
 			throw new InvalidArgumentException('[kirby-imagex] Not enough formats to determine the smallest. Please set "compareFormats" to false or use at least two formats (globally or via the "formats" option).');
 		}
 
-		$srcsetPresets = self::resolveSrcsetPresets($kirby->option('thumbs.srcsets'), $options['srcset'], $formats);
+		$srcsetPresets = self::resolveSrcsetPresets($kirby->option('thumbs.srcsets'), $options['preset'], $formats);
 
 		return new self(
 			image: $image,
 			loading: $options['loading'],
 			ratio: $options['ratio'],
-			srcset: $options['srcset'],
+			preset: $options['preset'],
 			compareFormats: $compareFormats,
 			focus: $options['focus'],
 			nonce: $nonce,
@@ -162,6 +168,16 @@ final class Options
 	}
 
 	/**
+	 * All accepted option names, including the deprecated names of renamed options.
+	 *
+	 * @return list<string>
+	 */
+	public static function names(): array
+	{
+		return [...array_keys(self::DEFAULTS), ...array_values(self::RENAMED_OPTIONS)];
+	}
+
+	/**
 	 * Get the srcset preset name for a format, e.g. 'my-srcset-webp' for 'webp'.
 	 * 'original' uses the base preset.
 	 *
@@ -170,12 +186,12 @@ final class Options
 	 */
 	public function presetName(string $format): string
 	{
-		return self::presetNameFor($this->srcset, $format);
+		return self::presetNameFor($this->preset, $format);
 	}
 
-	private static function presetNameFor(string $srcset, string $format): string
+	private static function presetNameFor(string $preset, string $format): string
 	{
-		return $format === 'original' ? $srcset : $srcset . '-' . $format;
+		return $format === 'original' ? $preset : $preset . '-' . $format;
 	}
 
 	/**
@@ -187,10 +203,26 @@ final class Options
 	 */
 	private static function applyDefaults(array $options): array
 	{
-		$unknownOptions = array_diff(array_keys($options), array_keys(self::DEFAULTS));
+		$unknownOptions = array_diff(array_keys($options), self::names());
 
 		if (!empty($unknownOptions)) {
 			throw new InvalidArgumentException('[kirby-imagex] Unknown option(s): ' . implode(', ', $unknownOptions) . '. Allowed: ' . implode(', ', array_keys(self::DEFAULTS)));
+		}
+
+		foreach (self::RENAMED_OPTIONS as $name => $oldName) {
+			$oldValue = $options[$oldName] ?? null;
+			unset($options[$oldName]);
+
+			if ($oldValue === null) {
+				continue;
+			}
+
+			if (($options[$name] ?? null) !== null) {
+				throw new InvalidArgumentException("[kirby-imagex] Options '{$name}' and '{$oldName}' are both set. '{$oldName}' is the deprecated name of '{$name}': remove it.");
+			}
+
+			Helpers::deprecated("[kirby-imagex] The option '{$oldName}' is deprecated. Use '{$name}' instead.");
+			$options[$name] = $oldValue;
 		}
 
 		$options = [...self::DEFAULTS, ...array_filter($options, fn ($value) => $value !== null)];
@@ -207,8 +239,8 @@ final class Options
 			throw new InvalidArgumentException('[kirby-imagex] Invalid option: ratio. Must be a string (e.g. "16/9" or "intrinsic").');
 		}
 
-		if (!is_string($options['srcset'])) {
-			throw new InvalidArgumentException('[kirby-imagex] Invalid option: srcset. Must be a string matching a "thumbs.srcsets" preset name.');
+		if (!is_string($options['preset'])) {
+			throw new InvalidArgumentException('[kirby-imagex] Invalid option: preset. Must be a string matching a "thumbs.srcsets" preset name.');
 		}
 
 		foreach (['focus', 'preload'] as $name) {
@@ -535,12 +567,12 @@ final class Options
 	 * with a helpful error message rather than during rendering.
 	 *
 	 * @param mixed $allPresets The 'thumbs.srcsets' option.
-	 * @param string $srcset The base preset name.
+	 * @param string $preset The base preset name.
 	 * @param array $formats The resolved formats.
 	 * @return array Normalized srcset presets keyed by preset name.
 	 * @throws InvalidArgumentException If presets are missing or malformed.
 	 */
-	private static function resolveSrcsetPresets(mixed $allPresets, string $srcset, array $formats): array
+	private static function resolveSrcsetPresets(mixed $allPresets, string $preset, array $formats): array
 	{
 		if (!is_array($allPresets) || empty($allPresets)) {
 			throw new InvalidArgumentException('[kirby-imagex] No srcset presets found. Please configure "thumbs.srcsets" in your config.');
@@ -548,11 +580,11 @@ final class Options
 
 		$available = implode(', ', array_keys($allPresets));
 
-		if (!isset($allPresets[$srcset])) {
-			throw new InvalidArgumentException("[kirby-imagex] Srcset preset '{$srcset}' not found in 'thumbs.srcsets'. Available: {$available}");
+		if (!isset($allPresets[$preset])) {
+			throw new InvalidArgumentException("[kirby-imagex] Srcset preset '{$preset}' not found in 'thumbs.srcsets'. Available: {$available}");
 		}
 
-		$presetNames = array_map(fn (string $format) => self::presetNameFor($srcset, $format), $formats);
+		$presetNames = array_map(fn (string $format) => self::presetNameFor($preset, $format), $formats);
 		$missing = array_filter($presetNames, fn ($name) => !isset($allPresets[$name]));
 
 		if (!empty($missing)) {
@@ -568,7 +600,7 @@ final class Options
 		$presets = [];
 
 		// 'original' shares the base preset
-		foreach ([$srcset, ...$presetNames] as $name) {
+		foreach ([$preset, ...$presetNames] as $name) {
 			$presets[$name] ??= $normalize($name);
 		}
 

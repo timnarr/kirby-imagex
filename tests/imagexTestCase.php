@@ -93,7 +93,7 @@ abstract class ImagexTestCase extends TestCase
 		return new Imagex([
 			'image' => $this->image(),
 			'ratio' => '16/9',
-			'srcset' => 'default',
+			'preset' => 'default',
 			'compareFormats' => false,
 			...$options,
 		]);

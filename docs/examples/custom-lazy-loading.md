@@ -25,7 +25,7 @@ return [
 $options = [
   'image' => $image->toFile(),
   'loading' => 'lazy', // 'lazy' will use data-src/data-srcset, 'eager' uses src/srcset
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '3/2',
   'attributes' => [
     'img' => [

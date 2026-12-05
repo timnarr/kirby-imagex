@@ -27,7 +27,7 @@ return [
 $options = [
   'image' => $image->toFile(),
   'loading' => 'lazy', // 'lazy' is the default, 'eager' for above-the-fold images
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '3/2',
   'sizes' => '400px',
   'attributes' => [
