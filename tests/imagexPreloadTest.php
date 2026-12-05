@@ -11,17 +11,18 @@ use Kirby\Filesystem\Dir;
 class ImagexPreloadTest extends ImagexTestCase
 {
 	/**
-	 * Renders a page-like snippet with a head stack, like a real template would.
+	 * Renders a page-like snippet with the head stacks, like a real template would.
+	 * Every entry of `$images` renders one imagex-picture snippet.
 	 */
-	private function renderWithHeadStack(array $imagexData): string
+	private function renderWithHeadStacks(array ...$images): string
 	{
 		Dir::make($this->root . '/site/snippets');
 		file_put_contents(
 			$this->root . '/site/snippets/stack-page.php',
-			'<head><?php stack(\'imagex-head\') ?></head><body><?php snippet(\'imagex-picture\', $imagexData) ?></body>'
+			'<head><?php stack(\'imagex-preloads\') ?><?php stack(\'imagex-styles\') ?></head><body><?php foreach ($images as $data) snippet(\'imagex-picture\', $data) ?></body>'
 		);
 
-		return snippet('stack-page', ['imagexData' => ['image' => $this->image(), ...$imagexData]], return: true);
+		return snippet('stack-page', ['images' => array_map(fn ($data) => ['image' => $this->image(), ...$data], $images)], return: true);
 	}
 
 	public function testPreloadLinksAreEmptyWithoutPreload()
@@ -188,30 +189,9 @@ class ImagexPreloadTest extends ImagexTestCase
 		]);
 	}
 
-	public function testInvalidStackOptionThrows()
+	public function testPictureSnippetPushesPreloadLinksAndStylesToTheirStacks()
 	{
-		$this->app(['timnarr.imagex.stack' => '']);
-
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage("Option 'timnarr.imagex.stack' must be a stack name");
-
-		$this->imagex();
-	}
-
-	public function testWhitespaceStackOptionThrows()
-	{
-		$this->app(['timnarr.imagex.stack' => '  ']);
-
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage("Option 'timnarr.imagex.stack' must be a stack name");
-
-		$this->imagex();
-	}
-
-	public function testPictureSnippetPushesPreloadLinksAndStylesToStack()
-	{
-		$this->app(['timnarr.imagex.stack' => 'imagex-head']);
-		$html = $this->renderWithHeadStack([
+		$html = $this->renderWithHeadStacks([
 			'ratio' => '16/9',
 			'loading' => 'eager',
 			'preload' => true,
@@ -221,43 +201,50 @@ class ImagexPreloadTest extends ImagexTestCase
 		[$head, $body] = explode('</head>', $html);
 
 		$this->assertSame(2, substr_count($head, '<link '));
-		$this->assertStringContainsString('<link as="image" fetchpriority="high" imagesrcset="', $head);
-		$this->assertStringContainsString('<style>@media (width >= 800px)', $head);
+		$this->assertStringContainsString('<head><link as="image" fetchpriority="high" imagesrcset="', $head);
+		$this->assertMatchesRegularExpression('/><style>@media \\(width >= 800px\\)[^<]*<\\/style><\\/head>$/', $head . '</head>');
 		$this->assertStringNotContainsString('<style', $body);
 		$this->assertStringNotContainsString('kirby-stack', $html);
 	}
 
-	public function testPictureSnippetDeduplicatesPreloadLinks()
+	public function testEveryImageGetsItsOwnStyleElement()
 	{
-		$this->app(['timnarr.imagex.stack' => 'imagex-head']);
-		Dir::make($this->root . '/site/snippets');
-		file_put_contents(
-			$this->root . '/site/snippets/stack-page.php',
-			'<head><?php stack(\'imagex-head\') ?></head><?php snippet(\'imagex-picture\', $data) ?><?php snippet(\'imagex-picture\', $data) ?>'
+		$artDirection = [['media' => '(width >= 800px)', 'ratio' => '1/1']];
+		$html = $this->renderWithHeadStacks(
+			['ratio' => '16/9', 'artDirection' => $artDirection],
+			['ratio' => '4/3', 'artDirection' => $artDirection],
 		);
 
-		$html = snippet('stack-page', ['data' => ['image' => $this->image(), 'loading' => 'eager', 'preload' => true]], return: true);
+		[$head, $body] = explode('</head>', $html);
 
-		$this->assertSame(1, substr_count($html, '<link '));
+		$this->assertSame(2, substr_count($head, '<style>@media (width >= 800px)'));
+		$this->assertStringNotContainsString('<style', $body);
 	}
 
-	public function testPictureSnippetKeepsStylesInlineWithoutStack()
+	public function testStyleElementsUseTheNonceOfTheirImage()
 	{
-		$html = $this->renderWithHeadStack([
-			'ratio' => '16/9',
-			'artDirection' => [['media' => '(width >= 800px)', 'ratio' => '1/1']],
-		]);
+		$html = $this->renderWithHeadStacks(
+			['focusPoint' => true, 'nonce' => 'abc123'],
+			['focusPoint' => true, 'nonce' => 'def456'],
+		);
+
+		$this->assertMatchesRegularExpression('/<style nonce="abc123">#imagex-[0-9a-f]{8} \\{ object-fit: cover; object-position: center; \\}<\\/style>/', $html);
+		$this->assertStringContainsString('<style nonce="def456">', $html);
+	}
+
+	public function testNoStylesLeaveTheStackEmpty()
+	{
+		$html = $this->renderWithHeadStacks(['ratio' => '16/9']);
 
 		$this->assertStringContainsString('<head></head>', $html);
-		$this->assertStringContainsString('<style>@media (width >= 800px)', $html);
 	}
 
-	public function testPictureSnippetWithPreloadButWithoutStackThrows()
+	public function testPictureSnippetDeduplicatesPreloadLinks()
 	{
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage("Option 'preload' needs a template stack");
+		$data = ['loading' => 'eager', 'preload' => true];
+		$html = $this->renderWithHeadStacks($data, $data);
 
-		snippet('imagex-picture', ['image' => $this->image(), 'loading' => 'eager', 'preload' => true], return: true);
+		$this->assertSame(1, substr_count($html, '<link '));
 	}
 
 	public function testJsonSnippetIncludesPreloadLinks()

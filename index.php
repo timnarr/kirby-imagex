@@ -13,7 +13,6 @@ Kirby::plugin('timnarr/imagex', [
 		'srcsetInImg' => true,
 		'nonce' => null,
 		'relativeUrls' => false,
-		'stack' => null,
 	],
 	'snippets' => [
 		'imagex-picture' => __DIR__ . '/snippets/imagex-picture.php',

@@ -7,6 +7,7 @@ namespace TimNarr;
 use Kirby\Cms\App;
 use Kirby\Cms\File;
 use Kirby\Filesystem\Dir;
+use Kirby\Template\Stack;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,6 +49,8 @@ abstract class ImagexTestCase extends TestCase
 
 	protected function tearDown(): void
 	{
+		// Stacks are static: content a snippet pushed must not leak into the next test
+		Stack::reset();
 		Dir::remove($this->root);
 	}
 

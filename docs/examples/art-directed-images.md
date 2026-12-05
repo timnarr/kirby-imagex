@@ -182,8 +182,9 @@ $options = [
 
 A `<source>`'s `media`/`ratio`/`image` only ever controls which thumbnail the browser *picks* — the
 rendered `<img>` itself always keeps the base `ratio` and focus point, no matter which source
-actually matched. `imagex-picture` calls `Imagex::getArtDirectionStyles()` automatically and renders
-the result in a `<style>` tag, so the `<img>` follows whichever art-directed source is currently active.
+actually matched. `imagex-picture` calls `Imagex::getArtDirectionStyles()` automatically and pushes
+the result as a `<style>` tag into the `imagex-styles` stack in the `<head>`,
+so the `<img>` follows whichever art-directed source is currently active.
 
 ### Snippet Options
 ```php
@@ -208,7 +209,10 @@ $options = [
 
 ### Final HTML Output
 ```html
+<!-- in the <head>, via the imagex-styles stack -->
 <style>@media (width >= 800px) { #imagex-a1b2c3d4 { aspect-ratio: 21 / 9 !important; object-position: 30% 60% !important; } }</style>
+
+<!-- in the <body> -->
 <picture>
   <!-- sources omitted for brevity, see examples above -->
   <img

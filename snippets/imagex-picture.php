@@ -2,7 +2,6 @@
 
 declare(strict_types = 1);
 
-use Kirby\Exception\InvalidArgumentException;
 use TimNarr\Imagex;
 
 // The instance echoed via $file->imagex(), or one built from the snippet's options (Imagex applies the defaults)
@@ -13,31 +12,16 @@ $pictureSources = $imagex->getPictureSources();
 $imgAttributes = $imagex->getImgAttributes();
 $artDirectionStyles = $imagex->getArtDirectionStyles();
 $preloadLinks = $imagex->getPreloadLinks();
-$stack = $imagex->getStack();
 
-$styleElement = $artDirectionStyles !== ''
-	? '<style' . attr(['nonce' => $imagex->getNonce()], ' ') . '>' . $artDirectionStyles . '</style>'
-	: null;
-
-if ($stack === null && $preloadLinks !== []) {
-	throw new InvalidArgumentException("[kirby-imagex] Option 'preload' needs a template stack in the <head>: set 'timnarr.imagex.stack' (e.g. 'imagex-head') in your config and output it with <?php stack('imagex-head') ?>.");
+// Head elements go into template stacks, which Kirby renders in the <head>
+foreach ($preloadLinks as $link) {
+	push(Imagex::PRELOAD_STACK, '<link ' . attr($link) . '>', unique: true);
 }
 
-// Head elements go into the configured template stack, which Kirby renders in the <head>
-if ($stack !== null) {
-	foreach ($preloadLinks as $link) {
-		push($stack, '<link ' . attr($link) . '>', unique: true);
-	}
-
-	if ($styleElement !== null) {
-		push($stack, $styleElement);
-	}
+if ($artDirectionStyles !== '') {
+	push(Imagex::STYLE_STACK, '<style' . attr(['nonce' => $imagex->getNonce()], ' ') . '>' . $artDirectionStyles . '</style>');
 }
 ?>
-
-<?php if ($stack === null && $styleElement !== null): ?>
-	<?= $styleElement ?>
-<?php endif; ?>
 
 <picture <?= attr($pictureAttributes) ?>>
 	<?php foreach ($pictureSources as $source): ?>

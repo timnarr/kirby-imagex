@@ -1,6 +1,6 @@
 # Example: Preload Links via Template Stacks
 
-A hero image that is the page's LCP element: Imagex pushes preload links and its art-direction styles into a Kirby 6 template stack in the `<head>`.
+A hero image that is the page's LCP element: Imagex pushes its preload links and art-direction styles into the Kirby 6 template stacks `imagex-preloads` and `imagex-styles` in the `<head>`.
 
 ### Global Plugin Config
 ```php
@@ -8,7 +8,6 @@ A hero image that is the page's LCP element: Imagex pushes preload links and its
 return [
   'timnarr.imagex' => [
     'formats' => ['avif', 'webp'],
-    'stack' => 'imagex-head', // name of the stack output in your <head>
   ],
 ];
 ```
@@ -20,12 +19,13 @@ return [
 <html>
 <head>
   <title><?= $page->title() ?></title>
-  <?php stack('imagex-head') ?>
+  <?php stack('imagex-preloads') ?>
+  <?php stack('imagex-styles') ?>
 </head>
 <body>
 ```
 
-`stack()` outputs a placeholder that Kirby fills once the whole page is rendered, so snippets further down the page can still push into it.
+Imagex doesn't add the stacks itself: place both in your `<head>` manually, on every page that renders `imagex-picture` snippets. Otherwise the preload links and styles are silently dropped. `stack()` outputs a placeholder that Kirby fills once the whole page is rendered, so snippets further down the page can still push into it.
 
 ### Snippet Options
 ```php
@@ -102,4 +102,4 @@ $options = [
 ### What Happens Here
 - Only AVIF is preloaded. A browser fetches every preload link whose `type` it supports, so preloading WebP as well would download the image twice in browsers supporting both. Browsers without AVIF support skip the links and load the image from the `<picture>` as usual. With `compareFormats: true`, Imagex preloads the format it picked as the smallest.
 - The second link's `media` excludes the first one: at 800px and up, only the 21/9 crop is fetched — exactly the one `<picture>` uses.
-- The `<style>` element moved into the `<head>` as well. Without the `stack` option, it would be rendered right before the `<picture>`, and `preload: true` would throw an error.
+- The `<style>` element moved into the `<head>` as well.

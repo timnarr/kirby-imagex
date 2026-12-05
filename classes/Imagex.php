@@ -36,6 +36,12 @@ use function TimNarr\Imagex\transformForJson;
  */
 class Imagex implements JsonSerializable
 {
+	/** The template stack the `imagex-picture` snippet pushes its preload links to. Output it with `<?php stack('imagex-preloads') ?>`. */
+	public const PRELOAD_STACK = 'imagex-preloads';
+
+	/** The template stack the `imagex-picture` snippet pushes its <style> elements to. Output it with `<?php stack('imagex-styles') ?>`. */
+	public const STYLE_STACK = 'imagex-styles';
+
 	/** The validated options, with defaults and global options applied. */
 	protected readonly Options $options;
 
@@ -330,17 +336,6 @@ class Imagex implements JsonSerializable
 	public function getNonce(): string|null
 	{
 		return $this->options->nonce;
-	}
-
-	/**
-	 * Get the name of the template stack that head elements (styles, preload
-	 * links) are pushed to, as configured in `timnarr.imagex.stack`.
-	 *
-	 * @return string|null The stack name, or null to render styles inline.
-	 */
-	public function getStack(): string|null
-	{
-		return $this->options->stack;
 	}
 
 	/**

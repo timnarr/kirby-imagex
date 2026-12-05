@@ -92,7 +92,6 @@ final class Options
 		public readonly bool $srcsetInImg,
 		public readonly bool $relativeUrls,
 		public readonly array $formats,
-		public readonly string|null $stack,
 		public readonly array $srcsetPresets,
 	) {
 	}
@@ -136,7 +135,6 @@ final class Options
 		$srcsetInImg = self::getBoolOption($options, 'srcsetInImg', $kirby);
 		$relativeUrls = self::getBoolOption($options, 'relativeUrls', $kirby);
 		$formats = self::resolveFormats(...self::resolveGlobalOption($options, 'formats', $kirby), addOriginalFormatAsSource: $addOriginalFormatAsSource);
-		$stack = self::resolveStack($kirby->option('timnarr.imagex.stack'));
 		$nonce = self::resolveNonce($options, $kirby);
 
 		if ($compareFormats && count($formats) <= 1) {
@@ -164,7 +162,6 @@ final class Options
 			srcsetInImg: $srcsetInImg,
 			relativeUrls: $relativeUrls,
 			formats: $formats,
-			stack: $stack,
 			srcsetPresets: $srcsetPresets,
 		);
 	}
@@ -408,22 +405,6 @@ final class Options
 			is_string($nonce) && $nonce !== '' => $nonce,
 			default => throw new InvalidArgumentException("[kirby-imagex] {$label} must be a non-empty string, true for Kirby's nonce (\$kirby->nonce()) or false. Got: " . (is_string($nonce) ? "''" : get_debug_type($nonce))),
 		};
-	}
-
-	/**
-	 * Validates the `stack` plugin option: the name of a Kirby template stack.
-	 *
-	 * @param mixed $stack The option value.
-	 * @return string|null The stack name, or null if none is configured.
-	 * @throws InvalidArgumentException If it's neither null nor a non-empty string.
-	 */
-	private static function resolveStack(mixed $stack): string|null
-	{
-		if ($stack !== null && (!is_string($stack) || trim($stack) === '')) {
-			throw new InvalidArgumentException("[kirby-imagex] Option 'timnarr.imagex.stack' must be a stack name (e.g. 'imagex-head') or null. Got: " . (is_string($stack) ? "'{$stack}'" : get_debug_type($stack)));
-		}
-
-		return $stack;
 	}
 
 	/**

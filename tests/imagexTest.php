@@ -344,8 +344,11 @@ class ImagexTest extends ImagexTestCase
 		$this->assertMatchesRegularExpression('/<img [^>]*height="225"[^>]*width="400"/', $html);
 		$this->assertMatchesRegularExpression('/<img [^>]*id="(imagex-[0-9a-f]{8})"/', $html);
 
+		// The styles go into the stack, not next to the <picture>
+		$this->assertStringNotContainsString('<style', $html);
+
 		preg_match('/<img [^>]*id="([^"]+)"/', $html, $matches);
-		$this->assertStringContainsString('<style>@media (width >= 800px) { #' . $matches[1] . ' {', $html);
+		$this->assertStringStartsWith('<style>@media (width >= 800px) { #' . $matches[1] . ' {', stack('imagex-styles', return: true));
 	}
 
 	public function testJsonSnippetRenders()
@@ -521,7 +524,7 @@ class ImagexTest extends ImagexTestCase
 		$this->assertNull($imagex->getImgAttributes()['id']);
 	}
 
-	public function testPictureSnippetAddsNonceToStyleElement()
+	public function testPictureSnippetMovesFocusStylesIntoTheStackWithNonce()
 	{
 		$html = snippet('imagex-picture', [
 			'image' => $this->image(),
@@ -529,8 +532,8 @@ class ImagexTest extends ImagexTestCase
 			'nonce' => 'abc123',
 		], return: true);
 
-		$this->assertStringContainsString('<style nonce="abc123">#imagex-', $html);
 		$this->assertStringNotContainsString('style="', $html);
+		$this->assertStringStartsWith('<style nonce="abc123">#imagex-', stack('imagex-styles', return: true));
 	}
 
 	public function testNonResizableImageRendersOnlyTheOriginalAsImg()
@@ -577,7 +580,6 @@ class ImagexTest extends ImagexTestCase
 
 	public function testNonResizableImagePreloadLinkUsesHref()
 	{
-		$this->app(['timnarr.imagex.stack' => 'imagex-head']);
 		$links = $this->imagex(['image' => $this->image('icon.svg'), 'loading' => 'eager', 'preload' => true])->getPreloadLinks();
 
 		$this->assertCount(1, $links);

@@ -16,12 +16,13 @@
 - 🪄 Uses only Kirby's core capabilities for image handling.
 
 ## Getting Started
-Four steps to get Imagex running:
+Five steps to get Imagex running:
 
 1. [Install via Composer](#installation-via-composer)
 2. [Set up Imagex global plugin config](#global-configuration)
 3. [Adjust Kirby's thumbs config and add srcset presets](#adjust-kirbys-thumbs-config-and-add-srcset-presets)
-4. [Configure and pass options to the Imagex snippet](#snippet-configuration-and-usage)
+4. [Place the Imagex stacks in your `<head>`](#place-the-imagex-stacks-in-your-head) (required)
+5. [Configure and pass options to the Imagex snippet](#snippet-configuration-and-usage)
 
 ### Examples for Different Configurations and HTML Output
 You'll find all examples in the [examples.md](/docs/examples/README.md).
@@ -45,14 +46,13 @@ return [
     'srcsetInImg' => true,
     'nonce' => null,
     'relativeUrls' => false,
-    'stack' => null,
   ],
 ];
 ```
 
 ### Global Options
 
-Every global option except `cache` and `stack` can be overridden for a single image with the [snippet option](#snippet-options) of the same name. `compareFormatsWeights` is overridden by passing the weights to `compareFormats`, e.g. `'compareFormats' => 'desktop'`.
+Every global option except `cache` can be overridden for a single image with the [snippet option](#snippet-options) of the same name. `compareFormatsWeights` is overridden by passing the weights to `compareFormats`, e.g. `'compareFormats' => 'desktop'`.
 
 | Option | Default | Type | Description |
 | ------ | ------- | ---- | ----------- |
@@ -63,7 +63,6 @@ Every global option except `cache` and `stack` can be overridden for a single im
 | `srcsetInImg` | `true` | Boolean | Set to `false` to only output the `src` attribute in the `<img>` tag. The smallest size from the given srcset-preset is used and the `srcset` attribute is omitted. |
 | `nonce` | `null` | String or Boolean | CSP nonce for the generated `<style>` elements of all images. `true` uses Kirby's nonce (`$kirby->nonce()`). [Read more here](#content-security-policy-csp). |
 | `relativeUrls` | `false` | Boolean | Output root-relative image URLs (`/media/…`) when active. Only the origin of your site URL is removed, so subfolder installs and multi-language sites keep working. |
-| `stack` | `null` | String or `null` | Name of a Kirby [template stack](#head-elements-via-template-stacks) in your `<head>` (e.g. `'imagex-head'`). When set, Imagex pushes its `<style>` elements and preload links into it instead of rendering styles next to the `<picture>`. Required for the `preload` snippet option. |
 
 `customLazyloading` and `noSrcsetInImg` were renamed to `customLazyLoading` and `srcsetInImg` (with the opposite value), and the format `'originalformat'` to `'original'`. `addOriginalFormatAsSource` is deprecated: add `'original'` to `formats` instead. The snippet option `compareFormatsWeights` is deprecated as well: pass the weights to `compareFormats`. The snippet options `srcset` and `focus` were renamed to `preset` and `focusPoint`. The old names still work, with a deprecation warning in debug mode, but will be removed in a future release.
 
@@ -122,6 +121,28 @@ For more background, see this [article on AVIF and WebP quality settings](https:
     ],
     // other srcset definitions
 ```
+
+## Place the Imagex Stacks in Your `<head>`
+⚠️ **Required:** Imagex doesn't add anything to your `<head>` on its own. You have to place two Kirby 6 [template stacks](https://getkirby.com/releases/6) there manually, usually in your header snippet:
+
+```php
+// site/snippets/header.php
+<head>
+  <!-- … -->
+  <?php stack('imagex-preloads') ?>
+  <!-- your stylesheets … -->
+  <?php stack('imagex-styles') ?>
+</head>
+```
+
+The `imagex-picture` snippet pushes its head elements into these stacks, whose names are fixed:
+
+- `imagex-preloads`: the [preload links](#preload-links) of images with `preload: true`. Identical links (e.g. the same image rendered twice) are only added once.
+- `imagex-styles`: one `<style>` element per image with [art-direction](#art-directed-img-styles) or focus styles, with its [`nonce`](#content-security-policy-csp) if set. Images without styles push nothing.
+
+Template stacks let snippets add content to another place of the page — even if it was rendered before: `stack()` outputs a placeholder that Kirby fills once the whole page is rendered. Where you place each stack is up to you, e.g. preload links before your stylesheets.
+
+If a stack is missing on a page, Imagex can't tell: its preload links or styles are silently dropped, and art-directed images keep the default ratio. So place both on every page that renders `imagex-picture` snippets, even if you don't use `preload` yet. This applies to echoing [`$file->imagex()`](#imagexarray-options--) as well, since it renders the `imagex-picture` snippet. The `imagex-picture-json` snippet doesn't use the stacks: it returns `preloadLinks` and `artDirectionStyles` instead. The names are also available as `TimNarr\Imagex::PRELOAD_STACK` and `TimNarr\Imagex::STYLE_STACK`.
 
 ## Snippet Configuration and Usage
 Pass the file object of your image and other options to the Imagex snippet as follows:
@@ -219,9 +240,9 @@ Only `image` is required — everything else has sane defaults. The same options
 | `artDirection` | `[]` | Array | Art-directed sources with `media` (required, a media condition — we recommend the [range syntax](https://www.w3.org/TR/mediaqueries-4/#mq-range-context) like `(width >= 800px)`), `ratio`, `image`, and `attributes` options. Other keys throw an error. Order matters! Browsers use the first `<source>` with a matching media condition. Order width-based media queries from large to small. Per entry: `attributes` can be flat or structured, just like `attributes.sources`. `image` is optional — omit it to reuse the main `image` at a different ratio without needing a second file. `ratio` is optional — falls back to `'intrinsic'` (not the main `ratio`). [Read more about art-directed `<img>` styles here](#art-directed-img-styles). |
 | `compareFormats` | `false` | Boolean, String or Array | In some cases AVIF files can be larger than WebP. If this option is set to `true`, it enables a dynamic size comparison between the specified image formats, weighted by the global `compareFormatsWeights`. Pass a weights preset (`'mobile'`, `'desktop'`, `'balanced'`) or a weights array instead of `true` to compare with those, e.g. `'compareFormats' => 'desktop'`. ⚠️ The `formats` order in `config.php` matters here! [Read more about it here](#dynamic-format-size-handling). |
 | `focusPoint` | `false` | Boolean | Applies the image's Kirby `focus` field (the same one `thumb(['crop' => true])` already uses for cropping) as `object-position` on the `<img>`, plus `object-fit: cover`. Falls back to `'center'` when no focus point is set. [Read more here](#focus-point-support). |
-| `nonce` | `null` | String or Boolean | CSP nonce for the generated `<style>` element. `true` uses Kirby's nonce (`$kirby->nonce()`), `false` none, `null` the global option. With a nonce set, the `focusPoint` styles are also moved from the `<img>`'s `style` attribute into that `<style>` element, so the output works with a strict Content Security Policy. [Read more here](#content-security-policy-csp). |
+| `nonce` | `null` | String or Boolean | CSP nonce for the generated `<style>` element. `true` uses Kirby's nonce (`$kirby->nonce()`), `false` none, `null` the global option. With a nonce set, the `focusPoint` styles are moved from the `<img>`'s `style` attribute into that `<style>` element, so the output works with a strict Content Security Policy. [Read more here](#content-security-policy-csp). |
 | `formats` | `null` | Array or `null` | Overrides the global [`formats`](#global-options) for this image, e.g. `['webp']` or `[]` for no modern formats at all. `null` uses the global option. Each format needs its srcset preset (`my-srcset-webp`, …). Useful for animated GIFs, see "[Files Kirby Can't Resize and Animated GIFs](#files-kirby-cant-resize-and-animated-gifs)". |
-| `preload` | `false` | Boolean | Adds `<link rel="preload">` elements for this image to the `<head>`, so the browser starts fetching it before it reaches the `<picture>`. Sets `loading` to `'eager'` (an explicit `'lazy'` throws). For `imagex-picture`, it requires the global `stack` option (`imagex-picture-json` returns the links under `preloadLinks` instead). Use it for your LCP image only. [Read more here](#preload-links). |
+| `preload` | `false` | Boolean | Adds `<link rel="preload">` elements for this image to the `<head>`, so the browser starts fetching it before it reaches the `<picture>`. Sets `loading` to `'eager'` (an explicit `'lazy'` throws). For `imagex-picture`, output the [`imagex-preloads` stack](#place-the-imagex-stacks-in-your-head) in your `<head>` (`imagex-picture-json` returns the links under `preloadLinks` instead). Use it for your LCP image only. [Read more here](#preload-links). |
 | `customLazyLoading`, `relativeUrls`, `srcsetInImg` | `null` | Like the global option | Override the [global option](#global-options) of the same name for this image, e.g. `'srcsetInImg' => false`. `null` uses the global option. |
 
 ```php
@@ -360,14 +381,19 @@ $options = [
 ```
 
 ```html
-<style>@media (width >= 800px) { #imagex-a1b2c3d4 { aspect-ratio: 21 / 9 !important; object-position: 30% 60% !important; } }</style>
-<picture>
-  <!-- sources ... -->
-  <img id="imagex-a1b2c3d4" style="object-fit: cover; object-position: 40% 50%;" ...>
-</picture>
+<head>
+  <!-- … -->
+  <style>@media (width >= 800px) { #imagex-a1b2c3d4 { aspect-ratio: 21 / 9 !important; object-position: 30% 60% !important; } }</style>
+</head>
+<body>
+  <picture>
+    <!-- sources ... -->
+    <img id="imagex-a1b2c3d4" style="object-fit: cover; object-position: 40% 50%;" ...>
+  </picture>
+</body>
 ```
 
-Rules are only generated when at least one source actually changes the `aspect-ratio` or `object-position` — if none does, there's no `<style>` element and no generated `id`. Once one source changes a property, every source gets a rule for it, output in reverse order: several media queries can match at once, and CSS applies the last matching rule while `<picture>` uses the first matching `<source>`. When using `imagex-picture-json` for headless output, the same CSS string is available under the top-level `artDirectionStyles` key (an empty string if there are no rules) so the consuming frontend can inject it itself. With the global [`stack` option](#head-elements-via-template-stacks) set, the `<style>` element goes into the `<head>` instead.
+The `<style>` element goes into the [`imagex-styles` stack](#place-the-imagex-stacks-in-your-head) in the `<head>`. Rules are only generated when at least one source actually changes the `aspect-ratio` or `object-position` — if none does, there's no `<style>` element and no generated `id`. Once one source changes a property, every source gets a rule for it, output in reverse order: several media queries can match at once, and CSS applies the last matching rule while `<picture>` uses the first matching `<source>`. When using `imagex-picture-json` for headless output, the same CSS string is available under the top-level `artDirectionStyles` key (an empty string if there are no rules) so the consuming frontend can inject it itself.
 
 ### Content Security Policy (CSP)
 Imagex can output inline CSS in two places: the `<style>` element with [art-directed `<img>` styles](#art-directed-img-styles), and the `<img>`'s `style` attribute for [`focusPoint`](#focus-point-support). A strict CSP (`style-src` without `'unsafe-inline'`) blocks both.
@@ -392,7 +418,9 @@ return [
 ```
 
 ```html
+<!-- in the <head> -->
 <style nonce="r4nd0m">#imagex-a1b2c3d4 { object-fit: cover; object-position: 40% 50%; }</style>
+<!-- … -->
 <picture>
   <!-- sources ... -->
   <img id="imagex-a1b2c3d4" ...>
@@ -417,32 +445,6 @@ Art-directed sources need a resizable image. An `artDirection` entry whose image
   'formats' => $image->extension() === 'gif' ? ['webp'] : null,
 ]) ?>
 ```
-
-### Head Elements via Template Stacks
-Kirby 6 [template stacks](https://getkirby.com/releases/6) let snippets add content to another place of the page, like the `<head>` — even if it was rendered before. Imagex uses this for its `<style>` elements and [preload links](#preload-links). Output a stack in your `<head>` and tell Imagex its name:
-
-```php
-// site/config/config.php
-return [
-  'timnarr.imagex' => [
-    'stack' => 'imagex-head',
-  ],
-];
-```
-
-```php
-// site/snippets/header.php
-<head>
-  <!-- … -->
-  <?php stack('imagex-head') ?>
-</head>
-```
-
-Every `imagex-picture` snippet on the page now pushes its head elements into that stack, which keeps the `<body>` free of `<style>` elements. Identical preload links (e.g. the same image rendered twice) are only added once.
-
-Any stack name works. A dedicated one like `imagex-head` makes clear where the output comes from and lets you place it independently, e.g. preload links before your stylesheets, while a general `head` stack you use for other things stays separate. You can also reuse an existing stack.
-
-⚠️ Only set `stack` if the stack is actually output on every page that renders Imagex snippets — otherwise the art-direction styles are lost. Without `stack`, styles are rendered next to the `<picture>` as before.
 
 ## File Methods
 
@@ -510,7 +512,7 @@ These are the parts of Imagex covered by semantic versioning. Breaking changes t
 - The JSON structure returned by `imagex-picture-json` (see the [JSON output example](/docs/examples/json-output.md))
 - The [global plugin options](#global-options)
 - The [`imagex()`](#imagexarray-options--) and [`thumbRatio()`](#thumbratiostring-ratio-array-options--) file methods
-- The `TimNarr\Imagex` class: its constructor (same options as the snippets), `getPictureAttributes()`, `getPictureSources()`, `getImgAttributes()`, `getArtDirectionStyles()`, `getNonce()`, `getPreloadLinks()`, `getStack()` and `toArray()`, as well as rendering it as a string (`echo`) and `json_encode()`
+- The `TimNarr\Imagex` class: its constructor (same options as the snippets), `getPictureAttributes()`, `getPictureSources()`, `getImgAttributes()`, `getArtDirectionStyles()`, `getNonce()`, `getPreloadLinks()` and `toArray()`, the constants `PRELOAD_STACK` and `STYLE_STACK`, as well as rendering it as a string (`echo`) and `json_encode()`
 
 The attribute getters return arrays ready for Kirby's `attr()`, keyed by attribute name. `getPictureSources()` and `getPreloadLinks()` return a list of them, one per `<source>`/`<link>`, in output order. Within an attribute array:
 
@@ -542,7 +544,7 @@ Imagex sets `decoding="async"` on every `<img>` by default. This allows the brow
 Imagex will set the priority hint `fetchpriority="high"` to critical images to get the browser to load it sooner. Imagex sets this automatically when you use `'loading' => 'eager'`. You can override this behavior via `attributes.img`. Read more about [fetchpriority here](https://web.dev/articles/fetch-priority#the_fetchpriority_attribute).
 
 ### Preload Links
-An image is only fetched once the browser's preload scanner reaches its `<picture>`. For your LCP image (e.g. a hero), a preload link in the `<head>` starts the download earlier. Set up a [template stack](#head-elements-via-template-stacks) and enable `preload` for that image:
+An image is only fetched once the browser's preload scanner reaches its `<picture>`. For your LCP image (e.g. a hero), a preload link in the `<head>` starts the download earlier. Output the [`imagex-preloads` stack](#place-the-imagex-stacks-in-your-head) in your `<head>` and enable `preload` for that image:
 
 ```php
 <?php snippet('imagex-picture', [
