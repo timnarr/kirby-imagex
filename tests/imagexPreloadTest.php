@@ -10,19 +10,30 @@ use Kirby\Filesystem\Dir;
 
 class ImagexPreloadTest extends ImagexTestCase
 {
+	/** One art-directed source that changes the ratio, so the image gets a <style> element. */
+	private const ART_DIRECTION = [['media' => '(width >= 800px)', 'ratio' => '1/1']];
+
 	/**
-	 * Renders a page-like snippet with the head stacks, like a real template would.
+	 * Writes a snippet with the given code and renders it with `$data`.
+	 */
+	private function renderSnippet(string $code, array $data): string
+	{
+		Dir::make($this->root . '/site/snippets');
+		file_put_contents($this->root . '/site/snippets/test-page.php', $code);
+
+		return snippet('test-page', $data, return: true);
+	}
+
+	/**
+	 * Renders a page with the head stacks, like a real template would.
 	 * Every entry of `$images` renders one imagex-picture snippet.
 	 */
 	private function renderWithHeadStacks(array ...$images): string
 	{
-		Dir::make($this->root . '/site/snippets');
-		file_put_contents(
-			$this->root . '/site/snippets/stack-page.php',
-			'<head><?php stack(\'imagex-preloads\') ?><?php stack(\'imagex-styles\') ?></head><body><?php foreach ($images as $data) snippet(\'imagex-picture\', $data) ?></body>'
+		return $this->renderSnippet(
+			'<head><?php stack(\'imagex-preloads\') ?><?php stack(\'imagex-styles\') ?></head><body><?php foreach ($images as $data) snippet(\'imagex-picture\', $data) ?></body>',
+			['images' => array_map(fn ($data) => ['image' => $this->image(), ...$data], $images)],
 		);
-
-		return snippet('stack-page', ['images' => array_map(fn ($data) => ['image' => $this->image(), ...$data], $images)], return: true);
 	}
 
 	public function testPreloadLinksAreEmptyWithoutPreload()
@@ -195,7 +206,7 @@ class ImagexPreloadTest extends ImagexTestCase
 			'ratio' => '16/9',
 			'loading' => 'eager',
 			'preload' => true,
-			'artDirection' => [['media' => '(width >= 800px)', 'ratio' => '1/1']],
+			'artDirection' => self::ART_DIRECTION,
 		]);
 
 		[$head, $body] = explode('</head>', $html);
@@ -209,10 +220,9 @@ class ImagexPreloadTest extends ImagexTestCase
 
 	public function testEveryImageGetsItsOwnStyleElement()
 	{
-		$artDirection = [['media' => '(width >= 800px)', 'ratio' => '1/1']];
 		$html = $this->renderWithHeadStacks(
-			['ratio' => '16/9', 'artDirection' => $artDirection],
-			['ratio' => '4/3', 'artDirection' => $artDirection],
+			['ratio' => '16/9', 'artDirection' => self::ART_DIRECTION],
+			['ratio' => '4/3', 'artDirection' => self::ART_DIRECTION],
 		);
 
 		[$head, $body] = explode('</head>', $html);
@@ -246,7 +256,7 @@ class ImagexPreloadTest extends ImagexTestCase
 			'focusPoint' => true,
 			'nonce' => 'abc123',
 			'inlineStyles' => true,
-			'artDirection' => [['media' => '(width >= 800px)', 'ratio' => '1/1']],
+			'artDirection' => self::ART_DIRECTION,
 		]);
 
 		[$head, $body] = explode('</head>', $html);
@@ -262,7 +272,7 @@ class ImagexPreloadTest extends ImagexTestCase
 			'image' => $this->image(),
 			'ratio' => '16/9',
 			'inlineStyles' => true,
-			'artDirection' => [['media' => '(width >= 800px)', 'ratio' => '1/1']],
+			'artDirection' => self::ART_DIRECTION,
 		], return: true);
 
 		$this->assertStringContainsString('<style>@media (width >= 800px)', $html);
@@ -271,17 +281,10 @@ class ImagexPreloadTest extends ImagexTestCase
 
 	public function testStylesStackCanBeOutputInsideAFragment()
 	{
-		Dir::make($this->root . '/site/snippets');
-		file_put_contents(
-			$this->root . '/site/snippets/fragment.php',
-			'<?php snippet(\'imagex-picture\', $data) ?><?php stack(\'imagex-styles\') ?>'
+		$html = $this->renderSnippet(
+			'<?php snippet(\'imagex-picture\', $data) ?><?php stack(\'imagex-styles\') ?>',
+			['data' => ['image' => $this->image(), 'ratio' => '16/9', 'artDirection' => self::ART_DIRECTION]],
 		);
-
-		$html = snippet('fragment', ['data' => [
-			'image' => $this->image(),
-			'ratio' => '16/9',
-			'artDirection' => [['media' => '(width >= 800px)', 'ratio' => '1/1']],
-		]], return: true);
 
 		$this->assertMatchesRegularExpression('/<\\/picture>\\s*<style>@media \\(width >= 800px\\)/', $html);
 	}
