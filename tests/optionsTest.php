@@ -286,10 +286,14 @@ class OptionsTest extends ImagexTestCase
 		$this->assertSame(['image/avif', 'image/webp'], array_column($this->imagex(['formats' => null])->getPictureSources(), 'type'));
 	}
 
-	public function testFormatsOptionKeepsAddOriginalFormatAsSource()
+	#[IgnoreDeprecations]
+	public function testDeprecatedGlobalAddOriginalFormatAsSourceStillWorks()
 	{
-		$this->app(['timnarr.imagex.addOriginalFormatAsSource' => true]);
+		$this->app(['debug' => true, 'timnarr.imagex.addOriginalFormatAsSource' => true]);
 
+		$this->expectUserDeprecationMessage("[kirby-imagex] Option 'timnarr.imagex.addOriginalFormatAsSource' is deprecated. Add 'original' to 'formats' instead, e.g. ['avif', 'webp', 'original'].");
+
+		// Also with the snippet option 'formats'
 		$this->assertSame(['image/webp', 'image/jpeg'], array_column($this->imagex(['formats' => ['webp']])->getPictureSources(), 'type'));
 	}
 
@@ -338,11 +342,23 @@ class OptionsTest extends ImagexTestCase
 		$this->assertStringStartsWith('/media/', $this->imagex(['relativeUrls' => true])->getImgAttributes()['src']);
 	}
 
-	public function testAddOriginalFormatAsSourceOptionOverridesGlobalOption()
+	#[IgnoreDeprecations]
+	public function testDeprecatedAddOriginalFormatAsSourceOptionStillWorks()
 	{
+		$this->app(['debug' => true]);
+
+		$this->expectUserDeprecationMessage("[kirby-imagex] Option 'addOriginalFormatAsSource' is deprecated. Add 'original' to 'formats' instead, e.g. ['avif', 'webp', 'original'].");
+
 		$sources = $this->imagex(['addOriginalFormatAsSource' => true])->getPictureSources();
 
 		$this->assertSame(['image/avif', 'image/webp', 'image/jpeg'], array_column($sources, 'type'));
+	}
+
+	public function testAddOriginalFormatAsSourceIsOffWithoutDeprecationByDefault()
+	{
+		$this->app(['debug' => true]);
+
+		$this->assertSame(['image/avif', 'image/webp'], array_column($this->imagex()->getPictureSources(), 'type'));
 	}
 
 	public function testInvalidCompareFormatsWeightsOptionNamesTheSnippetOption()

@@ -15,8 +15,8 @@ use Kirby\Toolkit\A;
  * defaults applied.
  *
  * Built by resolve() in one go, so an instance is always complete: options that
- * depend on others (formats on addOriginalFormatAsSource, srcset presets on
- * formats) are resolved in that order there, not via half-initialized state.
+ * depend on others (srcset presets on formats) are resolved in that order
+ * there, not via half-initialized state.
  *
  * @internal Not part of the public API — may change in any release.
  */
@@ -25,6 +25,7 @@ final class Options
 	/** Accepted options and their defaults. `image` has none — it's required. */
 	public const DEFAULTS = [
 		// null: use the global 'timnarr.imagex.*' option of the same name (see resolveGlobalOption())
+		// Deprecated, see resolveAddOriginalFormatAsSource()
 		'addOriginalFormatAsSource' => null,
 		'artDirection' => [],
 		'attributes' => [],
@@ -73,7 +74,6 @@ final class Options
 		public readonly array $artDirection,
 		public readonly bool $customLazyLoading,
 		public readonly array $compareFormatsWeights,
-		public readonly bool $addOriginalFormatAsSource,
 		public readonly bool $srcsetInImg,
 		public readonly bool $relativeUrls,
 		public readonly array $formats,
@@ -114,11 +114,10 @@ final class Options
 			exclusiveMediaConditions(array_column($artDirection, 'media'));
 		}
 
-		// Options with a global default in config.php. Formats depend on
-		// addOriginalFormatAsSource, the srcset presets on the formats.
+		// Options with a global default in config.php. The srcset presets depend on the formats.
 		$customLazyLoading = self::getBoolOption($options, 'customLazyLoading', $kirby);
 		$compareFormatsWeights = resolveCompareFormatsWeights(...self::resolveGlobalOption($options, 'compareFormatsWeights', $kirby));
-		$addOriginalFormatAsSource = self::getBoolOption($options, 'addOriginalFormatAsSource', $kirby);
+		$addOriginalFormatAsSource = self::resolveAddOriginalFormatAsSource($options, $kirby);
 		$srcsetInImg = self::getBoolOption($options, 'srcsetInImg', $kirby);
 		$relativeUrls = self::getBoolOption($options, 'relativeUrls', $kirby);
 		$formats = self::resolveFormats(...self::resolveGlobalOption($options, 'formats', $kirby), addOriginalFormatAsSource: $addOriginalFormatAsSource);
@@ -145,7 +144,6 @@ final class Options
 			artDirection: $artDirection,
 			customLazyLoading: $customLazyLoading,
 			compareFormatsWeights: $compareFormatsWeights,
-			addOriginalFormatAsSource: $addOriginalFormatAsSource,
 			srcsetInImg: $srcsetInImg,
 			relativeUrls: $relativeUrls,
 			formats: $formats,
@@ -273,6 +271,33 @@ final class Options
 	private static function getBoolOption(array $options, string $name, App $kirby): bool
 	{
 		[$value, $label] = self::resolveGlobalOption($options, $name, $kirby);
+
+		if (!is_bool($value)) {
+			throw new InvalidArgumentException("[kirby-imagex] {$label} must be a boolean. Got: " . get_debug_type($value));
+		}
+
+		return $value;
+	}
+
+	/**
+	 * Resolves the deprecated `addOriginalFormatAsSource` option, set per image or
+	 * globally. It appends 'original' to the formats, which you can do yourself.
+	 * Setting it at all triggers a deprecation warning in debug mode.
+	 *
+	 * @param array $options The options with defaults applied.
+	 * @param App $kirby The Kirby instance to read the global option from.
+	 * @return bool Whether to append 'original' to the formats.
+	 * @throws InvalidArgumentException If the option is not a boolean.
+	 */
+	private static function resolveAddOriginalFormatAsSource(array $options, App $kirby): bool
+	{
+		[$value, $label] = self::resolveGlobalOption($options, 'addOriginalFormatAsSource', $kirby);
+
+		if ($value === null) {
+			return false;
+		}
+
+		Helpers::deprecated("[kirby-imagex] {$label} is deprecated. Add 'original' to 'formats' instead, e.g. ['avif', 'webp', 'original'].");
 
 		if (!is_bool($value)) {
 			throw new InvalidArgumentException("[kirby-imagex] {$label} must be a boolean. Got: " . get_debug_type($value));

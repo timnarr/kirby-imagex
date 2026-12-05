@@ -230,8 +230,7 @@ class ImagexTest extends ImagexTestCase
 	public function testCompareFormatsCanPickTheOriginalFormat()
 	{
 		$this->app([
-			'timnarr.imagex.formats' => ['webp'],
-			'timnarr.imagex.addOriginalFormatAsSource' => true,
+			'timnarr.imagex.formats' => ['webp', 'original'],
 		]);
 
 		$this->assertSame(['image/jpeg'], array_column($this->pinnedImagex(['image.jpg' => 'original'])->getPictureSources(), 'type'));
@@ -292,8 +291,7 @@ class ImagexTest extends ImagexTestCase
 	public function testCompareFormatsResultIsCachedPersistently()
 	{
 		$this->app([
-			'timnarr.imagex.formats' => ['webp'],
-			'timnarr.imagex.addOriginalFormatAsSource' => true,
+			'timnarr.imagex.formats' => ['webp', 'original'],
 		]);
 		$this->imagex(['compareFormats' => true])->getPictureSources();
 
@@ -303,8 +301,7 @@ class ImagexTest extends ImagexTestCase
 	public function testCompareFormatsCacheIsInvalidatedWhenTheImageChanges()
 	{
 		$options = [
-			'timnarr.imagex.formats' => ['webp'],
-			'timnarr.imagex.addOriginalFormatAsSource' => true,
+			'timnarr.imagex.formats' => ['webp', 'original'],
 		];
 		$this->app($options);
 		$this->imagex(['compareFormats' => true])->getPictureSources();
@@ -627,9 +624,9 @@ class ImagexTest extends ImagexTestCase
 		$this->assertSame(['image/webp', 'image/jpeg'], array_column($sources, 'type'));
 	}
 
-	public function testOriginalIsOnlyAddedOnceWithAddOriginalFormatAsSource()
+	public function testOriginalIsOnlyAddedOnce()
 	{
-		$sources = $this->imagex(['formats' => ['original', 'webp'], 'addOriginalFormatAsSource' => true])->getPictureSources();
+		$sources = $this->imagex(['formats' => ['original', 'webp', 'original']])->getPictureSources();
 
 		$this->assertSame(['image/jpeg', 'image/webp'], array_column($sources, 'type'));
 	}
@@ -638,7 +635,7 @@ class ImagexTest extends ImagexTestCase
 	{
 		$this->webpUploadWithQualityPreset();
 
-		$sources = $this->imagex(['image' => $this->image('image.webp'), 'addOriginalFormatAsSource' => true])->getPictureSources();
+		$sources = $this->imagex(['image' => $this->image('image.webp'), 'formats' => ['avif', 'webp', 'original']])->getPictureSources();
 
 		$this->assertSame(['image/avif', 'image/webp'], array_column($sources, 'type'));
 		// The 'webp' source comes first, so its preset is kept, not the base preset of 'original'
@@ -660,7 +657,7 @@ class ImagexTest extends ImagexTestCase
 		$this->webpUploadWithQualityPreset();
 
 		$sources = $this->imagex([
-			'addOriginalFormatAsSource' => true,
+			'formats' => ['avif', 'webp', 'original'],
 			'artDirection' => [['media' => '(width >= 800px)', 'image' => $this->image('image.webp')]],
 		])->getPictureSources();
 
@@ -671,9 +668,7 @@ class ImagexTest extends ImagexTestCase
 	public function testCompareFormatsKeepsTheOriginalFormatWhenItMatchesASkippedFormat()
 	{
 		imagewebp(imagecreatetruecolor(1600, 1200), $this->root . '/content/test/image.webp');
-		$this->app(['timnarr.imagex.addOriginalFormatAsSource' => true]);
-
-		$sources = $this->pinnedImagex(['image.webp' => 'original'], ['image' => $this->image('image.webp')])->getPictureSources();
+		$sources = $this->pinnedImagex(['image.webp' => 'original'], ['image' => $this->image('image.webp'), 'formats' => ['avif', 'webp', 'original']])->getPictureSources();
 
 		$this->assertSame(['image/webp'], array_column($sources, 'type'));
 	}

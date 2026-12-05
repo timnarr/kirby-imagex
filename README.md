@@ -42,7 +42,6 @@ return [
     'compareFormatsWeights' => 'mobile',
     'customLazyLoading' => false,
     'formats' => ['avif', 'webp'],
-    'addOriginalFormatAsSource' => false,
     'srcsetInImg' => true,
     'relativeUrls' => false,
     'stack' => null,
@@ -59,13 +58,12 @@ Every global option except `cache` and `stack` can be overridden for a single im
 | `cache` | `true` | Boolean | Imagex will cache some calculations. Read more about it here: "[Cache](#cache)" |
 | `compareFormatsWeights` | `'mobile'` | String or Array | Controls the weighting used when comparing format sizes via `compareFormats`. Preset strings: `'mobile'` (50/30/20), `'desktop'` (20/30/50), `'balanced'` (34/33/33). For custom weights pass an array: `['small' => 0.4, 'medium' => 0.4, 'large' => 0.2]` — values must sum to `1.0`. Read more: "[Dynamic Format Size Handling](#dynamic-format-size-handling)". |
 | `customLazyLoading` | `false` | Boolean | Imagex will initially use native lazy loading with the `loading` attribute. Enable this option if you want to use a custom lazy loading library like lazysizes or any other JS-based solution. Imagex will then automatically use `data-src` and `data-srcset`. If you need something like `data-sizes="auto"` please use the snippet options to add it as a lazy HTML attribute. |
-| `formats` | `['avif', 'webp']` | Array with Strings | Define the modern image formats you want to use. ⚠️ Order matters here! You should go from the most to less modern format. The order in this array also affects the `compareFormats` snippet-option. [Read more about why the correct order is important](#why-order-matters). Don't add the original format by name (e.g. `'jpeg'`), since the image's format differs per upload. Use `'original'` instead: it adds a `<source>` in the image's own format, using the base srcset preset, at this position in the order. |
-| `addOriginalFormatAsSource` | `false` | Boolean | Adds a `<source>` element for the image's original format (e.g. JPEG, PNG) after the `formats`, like `'original'` at the end of `formats`. Useful when modern formats like AVIF or WebP can't be used, but you still need art-directed picture sources at different breakpoints / media conditions. |
+| `formats` | `['avif', 'webp']` | Array with Strings | Define the modern image formats you want to use. ⚠️ Order matters here! You should go from the most to less modern format. The order in this array also affects the `compareFormats` snippet-option. [Read more about why the correct order is important](#why-order-matters). Don't add the original format by name (e.g. `'jpeg'`), since the image's format differs per upload. Use `'original'` instead: it adds a `<source>` in the image's own format, using the base srcset preset, at this position in the order, e.g. `['avif', 'webp', 'original']`. Useful when modern formats like AVIF or WebP can't be used, but you still need art-directed picture sources at different breakpoints / media conditions: `['original']`. |
 | `srcsetInImg` | `true` | Boolean | Set to `false` to only output the `src` attribute in the `<img>` tag. The smallest size from the given srcset-preset is used and the `srcset` attribute is omitted. |
 | `relativeUrls` | `false` | Boolean | Output root-relative image URLs (`/media/…`) when active. Only the origin of your site URL is removed, so subfolder installs and multi-language sites keep working. |
 | `stack` | `null` | String or `null` | Name of a Kirby [template stack](#head-elements-via-template-stacks) in your `<head>` (e.g. `'imagex-head'`). When set, Imagex pushes its `<style>` elements and preload links into it instead of rendering styles next to the `<picture>`. Required for the `preload` snippet option. |
 
-`customLazyloading` and `noSrcsetInImg` were renamed to `customLazyLoading` and `srcsetInImg` (with the opposite value). The old names still work, with a deprecation warning in debug mode, but will be removed in a future release.
+`customLazyloading` and `noSrcsetInImg` were renamed to `customLazyLoading` and `srcsetInImg` (with the opposite value), and the format `'originalformat'` to `'original'`. `addOriginalFormatAsSource` is deprecated: add `'original'` to `formats` instead. The old names still work, with a deprecation warning in debug mode, but will be removed in a future release.
 
 ## Adjust Kirby's Thumbs Config and Add Srcset Presets
 The srcset configuration is still set up as you know it from Kirby, [like described here](https://getkirby.com/docs/reference/objects/cms/file/srcset#define-presets__extended-example).
@@ -222,9 +220,9 @@ Only `image` is required — everything else has sane defaults. The same options
 | `compareFormats` | `false` | Boolean | In some cases AVIF files can be larger than WebP. If this option is set to true, it enables a dynamic size comparison between the specified image formats. ⚠️ The `formats` order in `config.php` matters here! The comparison weighting can be configured globally via `compareFormatsWeights`. [Read more about it here](#dynamic-format-size-handling). |
 | `focus` | `false` | Boolean | Applies the image's Kirby `focus` field (the same one `thumb(['crop' => true])` already uses for cropping) as `object-position` on the `<img>`, plus `object-fit: cover`. Falls back to `'center'` when no focus point is set. [Read more here](#focus-point-support). |
 | `nonce` | `null` | String | CSP nonce for the generated `<style>` element. With a nonce set, the `focus` styles are also moved from the `<img>`'s `style` attribute into that `<style>` element, so the output works with a strict Content Security Policy. [Read more here](#content-security-policy-csp). |
-| `formats` | `null` | Array or `null` | Overrides the global [`formats`](#global-options) for this image, e.g. `['webp']` or `[]` for no modern formats at all. `null` uses the global option. Each format needs its srcset preset (`my-srcset-webp`, …). `addOriginalFormatAsSource` still applies. Useful for animated GIFs, see "[Files Kirby Can't Resize and Animated GIFs](#files-kirby-cant-resize-and-animated-gifs)". |
+| `formats` | `null` | Array or `null` | Overrides the global [`formats`](#global-options) for this image, e.g. `['webp']` or `[]` for no modern formats at all. `null` uses the global option. Each format needs its srcset preset (`my-srcset-webp`, …). Useful for animated GIFs, see "[Files Kirby Can't Resize and Animated GIFs](#files-kirby-cant-resize-and-animated-gifs)". |
 | `preload` | `false` | Boolean | Adds `<link rel="preload">` elements for this image to the `<head>`, so the browser starts fetching it before it reaches the `<picture>`. Requires `loading: 'eager'`, and for `imagex-picture` also the global `stack` option (`imagex-picture-json` returns the links under `preloadLinks` instead). Use it for your LCP image only. [Read more here](#preload-links). |
-| `addOriginalFormatAsSource`, `compareFormatsWeights`, `customLazyLoading`, `relativeUrls`, `srcsetInImg` | `null` | Like the global option | Override the [global option](#global-options) of the same name for this image, e.g. `'srcsetInImg' => false`. `null` uses the global option. |
+| `compareFormatsWeights`, `customLazyLoading`, `relativeUrls`, `srcsetInImg` | `null` | Like the global option | Override the [global option](#global-options) of the same name for this image, e.g. `'srcsetInImg' => false`. `null` uses the global option. |
 
 ```php
 <?php
@@ -603,7 +601,7 @@ Imagex uses a **weighted multi-sample approach** to determine the smallest forma
 
 3. **Per-Image Comparison for Art Direction**: When using `artDirection` with different source images, each image is compared individually. This means one art-directed image might use AVIF while another uses WebP, depending on which format is smaller for each specific image.
 
-4. **Combining with `addOriginalFormatAsSource`**: When `addOriginalFormatAsSource` is enabled, the original format (e.g. JPEG or PNG) is included in the comparison alongside the modern formats. This can be useful when your source images are already well-optimised and a modern format isn't guaranteed to be smaller. Note that the original format always uses the base srcset preset — make sure its quality settings are comparable to the modern format presets, otherwise the comparison may be skewed.
+4. **Combining with `'original'`**: When `formats` contains `'original'`, the original format (e.g. JPEG or PNG) is included in the comparison alongside the modern formats. This can be useful when your source images are already well-optimised and a modern format isn't guaranteed to be smaller. Note that the original format always uses the base srcset preset — make sure its quality settings are comparable to the modern format presets, otherwise the comparison may be skewed.
 
 ## Roadmap / Ideas
 - [x] Add tests for Imagex class

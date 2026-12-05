@@ -9,8 +9,7 @@
 // config.php
 return [
   'timnarr.imagex' => [
-    'formats' => [],
-    'addOriginalFormatAsSource' => true,
+    'formats' => ['original'],
     'srcsetInImg' => false,
   ],
 ];

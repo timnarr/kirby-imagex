@@ -16,7 +16,6 @@ return [
     'cache' => true,
     'customLazyLoading' => false,
     'formats' => ['avif', 'webp'],
-    'addOriginalFormatAsSource' => false,
     'srcsetInImg' => true,
     'relativeUrls' => false,
   ],
