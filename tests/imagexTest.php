@@ -364,6 +364,18 @@ class ImagexTest extends ImagexTestCase
 		$this->assertSame($id, $this->imagex(['artDirection' => $artDirection])->getImgAttributes()['id']);
 	}
 
+	public function testGeneratedIdChangesWhenTheImageChanges()
+	{
+		$artDirection = [['media' => '(width >= 800px)', 'ratio' => '1/1']];
+		$id = $this->imagex(['artDirection' => $artDirection])->getImgAttributes()['id'];
+
+		// A replaced image, in a new request
+		touch($this->root . '/content/test/image.jpg', time() + 60);
+		$this->app();
+
+		$this->assertNotSame($id, $this->imagex(['artDirection' => $artDirection])->getImgAttributes()['id']);
+	}
+
 	public function testGeneratedIdsStayUniqueWithinARequest()
 	{
 		$artDirection = [['media' => '(width >= 800px)', 'ratio' => '1/1']];
