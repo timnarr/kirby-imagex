@@ -31,7 +31,7 @@ composer require timnarr/kirby-imagex
 Composer is the only supported installation method: Imagex loads its classes and helpers through Composer's autoloader, so a ZIP download or Git submodule won't work.
 
 ### Add Srcset Presets
-Imagex builds on Kirby's [srcset presets](https://getkirby.com/docs/reference/objects/cms/file/srcset#define-presets__extended-example). You only list the widths: Imagex calculates the heights from the ratio you pass later. For every modern format, add a copy of the preset with `-avif` or `-webp` appended to its name:
+Imagex builds on Kirby's [srcset presets](https://getkirby.com/docs/reference/objects/cms/file/srcset#define-presets__extended-example). You only list the widths: Imagex calculates the heights from the ratio you pass later. For every modern format, add a copy of the preset with `-avif` or `-webp` appended to its name. Each format needs its own quality to look the same: see [Which quality?](#ratios-and-srcset-presets).
 
 ```php
 // site/config/config.php
