@@ -28,7 +28,7 @@ $options = [
       ],
     ],
   ],
-  'preset' => 'my-srcset',
+  'preset' => 'imagex-demo',
 ];
 
 snippet('imagex-picture', $options);
@@ -52,7 +52,7 @@ $options = [
       'alt' => $image->alt(),
     ],
   ],
-  'preset' => 'my-srcset',
+  'preset' => 'imagex-demo',
 ];
 
 snippet('imagex-picture', $options);
@@ -77,7 +77,7 @@ $options = [
       'src' => $image->thumb(['width' => 1200, 'height' => 1200, 'crop' => true])->url(),
     ],
   ],
-  'preset' => 'my-srcset',
+  'preset' => 'imagex-demo',
 ];
 ```
 
@@ -112,7 +112,7 @@ $options = [
       ],
     ],
   ],
-  'preset' => 'my-srcset',
+  'preset' => 'imagex-demo',
 ];
 ```
 
