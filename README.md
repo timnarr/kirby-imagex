@@ -367,7 +367,7 @@ There's one link per source and only one format, so the browser doesn't download
 **Good to know**
 - Preload only what's visible right away, usually one image. Preloads compete with your CSS and fonts.
 - `preload` sets `loading` to `'eager'`. Passing `'loading' => 'lazy'` as well throws an error.
-- With `preload`, every `media` in `artDirection` must be a media condition like `(width >= 800px)`. Media types like `screen and …` and comma-separated lists throw an error.
+- With `preload`, every `media` in `artDirection` must be a media condition like `(width >= 800px)`. Media types like `screen and …` and comma-separated lists throw an error. The browser loads every preload link whose `media` matches, so Imagex adds the negated earlier conditions to each link, like `(width < 800px)` above, and only conditions can be negated that way. Instead of `(a), (b)`, write `(a) or (b)`.
 
 <details>
 <summary>How Imagex builds the links</summary>
