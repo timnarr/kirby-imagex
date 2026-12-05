@@ -215,12 +215,10 @@ final class Options
 			$oldValue = $options[$oldName] ?? null;
 			unset($options[$oldName]);
 
-			if ($oldValue === null) {
+			// The new name wins: in snippets, the old one may just be a controller variable
+			// with the same name, which Kirby passes to every snippet
+			if ($oldValue === null || ($options[$name] ?? null) !== null) {
 				continue;
-			}
-
-			if (($options[$name] ?? null) !== null) {
-				throw new InvalidArgumentException("[kirby-imagex] Options '{$name}' and '{$oldName}' are both set. '{$oldName}' is the deprecated name of '{$name}': remove it.");
 			}
 
 			Helpers::deprecated("[kirby-imagex] The option '{$oldName}' is deprecated. Use '{$name}' instead.");

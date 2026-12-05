@@ -548,12 +548,22 @@ class OptionsTest extends ImagexTestCase
 		$this->assertMatchesRegularExpression('/<img [^>]*width="200"/', $html);
 	}
 
-	public function testRenamedOptionAndItsOldNameThrow()
+	public function testNewNameOfARenamedOptionWins()
 	{
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage("Options 'preset' and 'srcset' are both set. 'srcset' is the deprecated name of 'preset': remove it.");
+		$this->app(['debug' => true, 'thumbs' => ['srcsets' => ['small' => [200], 'default' => [400]]]]);
 
-		$this->imagex(['srcset' => 'default']);
+		// No deprecation warning either: the old name is ignored
+		$this->assertSame(400, $this->imagex(['preset' => 'default', 'srcset' => 'small', 'formats' => []])->getImgAttributes()['width']);
+	}
+
+	public function testControllerVariableWithAnOldOptionNameDoesNotBreakSnippets()
+	{
+		// Kirby passes controller data to every snippet
+		App::instance()->data = ['focus' => 'not a boolean', 'srcset' => 'missing-preset'];
+
+		$html = snippet('imagex-picture', ['image' => $this->image(), 'preset' => 'default', 'focusPoint' => false], return: true);
+
+		$this->assertStringContainsString('<picture', $html);
 	}
 
 	#[IgnoreDeprecations]
