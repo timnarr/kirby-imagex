@@ -575,4 +575,21 @@ class OptionsTest extends ImagexTestCase
 
 		$this->assertContains('object-fit: cover;', $this->imagex(['focus' => true])->getImgAttributes()['style']);
 	}
+
+	#[IgnoreDeprecations]
+	public function testErrorsNameTheDeprecatedOptionAsPassed()
+	{
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage("Option 'focus' (now 'focusPoint') must be a boolean. Got: string");
+
+		$this->imagex(['focus' => 'yes']);
+	}
+
+	public function testErrorsNameTheNewOption()
+	{
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage("Option 'preset' must be the name of a 'thumbs.srcsets' preset. Got: int");
+
+		$this->imagex(['preset' => 5]);
+	}
 }

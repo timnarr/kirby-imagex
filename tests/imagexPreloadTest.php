@@ -171,7 +171,7 @@ class ImagexPreloadTest extends ImagexTestCase
 	public function testNonBooleanPreloadThrows()
 	{
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('Invalid option: preload');
+		$this->expectExceptionMessage("Option 'preload' must be a boolean. Got: string");
 
 		$this->imagex(['loading' => 'eager', 'preload' => 'yes']);
 	}

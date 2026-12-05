@@ -211,6 +211,8 @@ final class Options
 			throw new InvalidArgumentException('[kirby-imagex] Unknown option(s): ' . implode(', ', $unknownOptions) . '. Allowed: ' . implode(', ', array_keys(self::DEFAULTS)));
 		}
 
+		$renamedFrom = [];
+
 		foreach (self::RENAMED_OPTIONS as $name => $oldName) {
 			$oldValue = $options[$oldName] ?? null;
 			unset($options[$oldName]);
@@ -223,7 +225,11 @@ final class Options
 
 			Helpers::deprecated("[kirby-imagex] The option '{$oldName}' is deprecated. Use '{$name}' instead.");
 			$options[$name] = $oldValue;
+			$renamedFrom[$name] = $oldName;
 		}
+
+		// Errors name the option as passed, e.g. 'focus' instead of 'focusPoint'
+		$label = fn (string $name) => isset($renamedFrom[$name]) ? "Option '{$renamedFrom[$name]}' (now '{$name}')" : "Option '{$name}'";
 
 		$options = [...self::DEFAULTS, ...array_filter($options, fn ($value) => $value !== null)];
 
@@ -236,16 +242,16 @@ final class Options
 		}
 
 		if (!is_string($options['ratio'])) {
-			throw new InvalidArgumentException('[kirby-imagex] Invalid option: ratio. Must be a string (e.g. "16/9" or "intrinsic").');
+			throw new InvalidArgumentException("[kirby-imagex] {$label('ratio')} must be a string (e.g. '16/9' or 'intrinsic'). Got: " . get_debug_type($options['ratio']));
 		}
 
 		if (!is_string($options['preset'])) {
-			throw new InvalidArgumentException('[kirby-imagex] Invalid option: preset. Must be a string matching a "thumbs.srcsets" preset name.');
+			throw new InvalidArgumentException("[kirby-imagex] {$label('preset')} must be the name of a 'thumbs.srcsets' preset. Got: " . get_debug_type($options['preset']));
 		}
 
 		foreach (['focusPoint', 'preload'] as $name) {
 			if (!is_bool($options[$name])) {
-				throw new InvalidArgumentException("[kirby-imagex] Invalid option: {$name}. Must be a boolean.");
+				throw new InvalidArgumentException("[kirby-imagex] {$label($name)} must be a boolean. Got: " . get_debug_type($options[$name]));
 			}
 		}
 

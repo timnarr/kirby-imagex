@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file.
 - Errors for invalid weights name the option they come from, e.g. `Option 'compareFormats' has an unknown weights preset 'mobil'`.
 - Renamed the snippet option `srcset` to `preset`: it's the name of a srcset preset, and `srcset` was easy to mix up with the HTML attribute in `attributes.img.srcset`. Migration: `'srcset' => 'my-srcset'` becomes `'preset' => 'my-srcset'`. The old name still works, with a deprecation warning in debug mode, and will be removed in a future release. If both names are passed, `preset` wins and `srcset` is ignored, e.g. a controller variable `$srcset` that Kirby passes to every snippet.
 - Renamed the snippet option `focus` to `focusPoint`: `focus: true` read like keyboard focus, and the option applies the image's focus point. Migration: `'focus' => true` becomes `'focusPoint' => true`. If both names are passed, `focusPoint` wins. The old name still works, with a deprecation warning in debug mode, and will be removed in a future release.
+- Errors for `ratio`, `preset`, `focusPoint` and `preload` follow the `Option 'x' must be …` format of the other options, and name a deprecated option as you passed it, e.g. `Option 'focus' (now 'focusPoint') must be a boolean`.
 
 ### Fixed
 - A user-supplied `id` of `'0'` on the `<img>` was ignored for the art-direction and focus styles: the CSS targeted a generated id instead.
