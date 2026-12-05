@@ -34,8 +34,7 @@ $options = [
   'image' => $image->toFile(),
   'srcset' => 'imagex-demo',
   'ratio' => '3/2',
-  'loading' => 'eager', // required for preload
-  'preload' => true,
+  'preload' => true, // also sets 'loading' => 'eager'
   'attributes' => [
     // a <source> doesn't inherit the <img>'s sizes, so set it for the sources
     'sources' => ['sizes' => '100vw'],

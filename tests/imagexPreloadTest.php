@@ -152,12 +152,20 @@ class ImagexPreloadTest extends ImagexTestCase
 		$this->assertStringContainsString('.jpg', $links[0]['href']);
 	}
 
-	public function testPreloadWithLazyLoadingThrows()
+	public function testPreloadMakesTheImageEager()
+	{
+		$img = $this->imagex(['preload' => true])->getImgAttributes();
+
+		$this->assertSame('high', $img['fetchpriority']);
+		$this->assertArrayNotHasKey('loading', array_filter($img));
+	}
+
+	public function testPreloadWithExplicitLazyLoadingThrows()
 	{
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage("Option 'preload' requires 'loading' => 'eager'");
+		$this->expectExceptionMessage("Option 'preload' can't be combined with 'loading' => 'lazy'");
 
-		$this->imagex(['preload' => true]);
+		$this->imagex(['preload' => true, 'loading' => 'lazy']);
 	}
 
 	public function testNonBooleanPreloadThrows()

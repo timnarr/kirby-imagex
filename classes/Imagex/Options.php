@@ -35,7 +35,8 @@ final class Options
 		'focus' => false,
 		'formats' => null,
 		'image' => null,
-		'loading' => 'lazy',
+		// null: 'eager' with preload, otherwise 'lazy'
+		'loading' => null,
 		'nonce' => null,
 		'preload' => false,
 		'ratio' => 'intrinsic',
@@ -194,12 +195,6 @@ final class Options
 			throw new InvalidArgumentException("[kirby-imagex] Option 'image' must be an instance of Kirby\Cms\File");
 		}
 
-		$loading = $options['loading'];
-
-		if (!in_array($loading, ['eager', 'lazy'], true)) {
-			throw new InvalidArgumentException("[kirby-imagex] Option 'loading' must be 'eager' or 'lazy'. Got: " . (is_string($loading) ? "'{$loading}'" : get_debug_type($loading)));
-		}
-
 		if (!is_string($options['ratio'])) {
 			throw new InvalidArgumentException('[kirby-imagex] Invalid option: ratio. Must be a string (e.g. "16/9" or "intrinsic").');
 		}
@@ -214,9 +209,15 @@ final class Options
 			}
 		}
 
-		// Preloading defers nothing: a lazy image would be fetched up front anyway
+		// A preloaded image is fetched up front anyway, so it's eager unless set otherwise
+		$loading = $options['loading'] ??= $options['preload'] ? 'eager' : 'lazy';
+
+		if (!in_array($loading, ['eager', 'lazy'], true)) {
+			throw new InvalidArgumentException("[kirby-imagex] Option 'loading' must be 'eager' or 'lazy'. Got: " . (is_string($loading) ? "'{$loading}'" : get_debug_type($loading)));
+		}
+
 		if ($options['preload'] && $loading !== 'eager') {
-			throw new InvalidArgumentException("[kirby-imagex] Option 'preload' requires 'loading' => 'eager'. Lazy images shouldn't be preloaded.");
+			throw new InvalidArgumentException("[kirby-imagex] Option 'preload' can't be combined with 'loading' => 'lazy': a preloaded image is fetched up front anyway. Remove 'loading', preload sets it to 'eager'.");
 		}
 
 		if ($options['nonce'] !== null && (!is_string($options['nonce']) || $options['nonce'] === '')) {

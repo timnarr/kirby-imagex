@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file.
 - Internal: the option validation and resolution moved from `Imagex` into the new `@internal` class `TimNarr\Imagex\Options`. Behavior and the public API are unchanged. If you extend `Imagex`, its protected properties (`$image`, `$ratio`, `$formats` …) are gone: read them from `$this->options` instead.
 - Renamed the format `'originalformat'` to `'original'`, e.g. `'formats' => ['avif', 'webp', 'original']`. The old name still works, with a deprecation warning in debug mode, and will be removed in a future release.
 - Deprecated `addOriginalFormatAsSource` (global and per image): it did the same as `'original'` in `formats`. Migration: `'addOriginalFormatAsSource' => true` becomes `'formats' => ['avif', 'webp', 'original']`. The option still works, with a deprecation warning in debug mode, and will be removed in a future release.
+- `preload: true` now sets `loading` to `'eager'`, so you don't have to pass both. Previously it threw an error without `'loading' => 'eager'`. An explicit `'loading' => 'lazy'` still throws.
 
 ### Fixed
 - A user-supplied `id` of `'0'` on the `<img>` was ignored for the art-direction and focus styles: the CSS targeted a generated id instead.
