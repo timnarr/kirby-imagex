@@ -3,7 +3,7 @@
 1. [Ratio Change at Media Condition](#example-1-ratio-change-at-media-condition)
 2. [Image and Ratio Change at Media Condition](#example-2-image-and-ratio-change-at-media-condition)
 3. [Mixed: Some Sources Reuse the Main Image, Others Use a Different One](#example-3-mixed-some-sources-reuse-the-main-image-others-use-a-different-one)
-4. [Keeping the `<img>` in Sync with `getArtDirectionStyles()` and `focus`](#example-4-keeping-the-img-in-sync-with-getartdirectionstyles-and-focus)
+4. [Keeping the `<img>` in Sync with `getArtDirectionStyles()` and `focusPoint`](#example-4-keeping-the-img-in-sync-with-getartdirectionstyles-and-focuspoint)
 
 ## Example 1. Ratio Change at Media Condition
 
@@ -178,7 +178,7 @@ $options = [
 <?php snippet('imagex-picture', $options) ?>
 ```
 
-## Example 4. Keeping the `<img>` in Sync with `getArtDirectionStyles()` and `focus`
+## Example 4. Keeping the `<img>` in Sync with `getArtDirectionStyles()` and `focusPoint`
 
 A `<source>`'s `media`/`ratio`/`image` only ever controls which thumbnail the browser *picks* — the
 rendered `<img>` itself always keeps the base `ratio` and focus point, no matter which source
@@ -192,7 +192,7 @@ $options = [
   'image' => $image->toFile(), // portrait crop, focus point set in the panel
   'preset' => 'imagex-demo',
   'ratio' => '3/4',
-  'focus' => true, // apply focus point as object-position, and keep it in sync per source
+  'focusPoint' => true, // apply focus point as object-position, and keep it in sync per source
   'artDirection' => [
     [
       'media' => '(width >= 800px)',
@@ -222,7 +222,7 @@ $options = [
 </picture>
 ```
 
-Only sources whose `ratio` or (with `focus` enabled) `image` actually differ from the default produce
+Only sources whose `ratio` or (with `focusPoint` enabled) `image` actually differ from the default produce
 a rule — a source that only adds a `media` condition without changing either produces none. The `id`
 is generated automatically; pass your own via `attributes.img.id` to use it instead. See
 [overriding-attributes.md](/docs/examples/overriding-attributes.md) for more on attribute overrides.

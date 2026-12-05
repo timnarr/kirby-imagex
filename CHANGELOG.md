@@ -17,6 +17,7 @@ All notable changes to this project will be documented in this file.
 - Deprecated the snippet option `compareFormatsWeights`: pass the weights to `compareFormats` instead. Migration: `'compareFormats' => true, 'compareFormatsWeights' => 'desktop'` becomes `'compareFormats' => 'desktop'`. The global option `compareFormatsWeights` stays. The old snippet option still works, with a deprecation warning in debug mode.
 - Errors for invalid weights name the option they come from, e.g. `Option 'compareFormats' has an unknown weights preset 'mobil'`.
 - Renamed the snippet option `srcset` to `preset`: it's the name of a srcset preset, and `srcset` was easy to mix up with the HTML attribute in `attributes.img.srcset`. Migration: `'srcset' => 'my-srcset'` becomes `'preset' => 'my-srcset'`. The old name still works, with a deprecation warning in debug mode, and will be removed in a future release. Passing both throws.
+- Renamed the snippet option `focus` to `focusPoint`: `focus: true` read like keyboard focus, and the option applies the image's focus point. Migration: `'focus' => true` becomes `'focusPoint' => true`. The old name still works, with a deprecation warning in debug mode, and will be removed in a future release.
 
 ### Fixed
 - A user-supplied `id` of `'0'` on the `<img>` was ignored for the art-direction and focus styles: the CSS targeted a generated id instead.

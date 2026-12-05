@@ -487,7 +487,7 @@ class ImagexTest extends ImagexTestCase
 
 	public function testFocusUsesStyleAttributeWithoutNonce()
 	{
-		$imagex = $this->imagex(['focus' => true]);
+		$imagex = $this->imagex(['focusPoint' => true]);
 
 		$this->assertSame(['object-fit: cover;', 'object-position: center;'], $imagex->getImgAttributes()['style']);
 		$this->assertSame('', $imagex->getArtDirectionStyles());
@@ -495,7 +495,7 @@ class ImagexTest extends ImagexTestCase
 
 	public function testFocusMovesIntoStylesWithNonce()
 	{
-		$imagex = $this->imagex(['focus' => true, 'nonce' => 'abc123']);
+		$imagex = $this->imagex(['focusPoint' => true, 'nonce' => 'abc123']);
 		$attributes = $imagex->getImgAttributes();
 
 		$this->assertSame([], $attributes['style']);
@@ -505,7 +505,7 @@ class ImagexTest extends ImagexTestCase
 	public function testNonceWithFocusAndArtDirectionKeepsBaseRuleFirst()
 	{
 		$css = $this->imagex([
-			'focus' => true,
+			'focusPoint' => true,
 			'nonce' => 'abc123',
 			'artDirection' => [['media' => '(width >= 800px)', 'ratio' => '1/1']],
 		])->getArtDirectionStyles();
@@ -525,7 +525,7 @@ class ImagexTest extends ImagexTestCase
 	{
 		$html = snippet('imagex-picture', [
 			'image' => $this->image(),
-			'focus' => true,
+			'focusPoint' => true,
 			'nonce' => 'abc123',
 		], return: true);
 

@@ -555,4 +555,14 @@ class OptionsTest extends ImagexTestCase
 
 		$this->imagex(['srcset' => 'default']);
 	}
+
+	#[IgnoreDeprecations]
+	public function testDeprecatedFocusOptionStillWorks()
+	{
+		$this->app(['debug' => true]);
+
+		$this->expectUserDeprecationMessage("[kirby-imagex] The option 'focus' is deprecated. Use 'focusPoint' instead.");
+
+		$this->assertContains('object-fit: cover;', $this->imagex(['focus' => true])->getImgAttributes()['style']);
+	}
 }

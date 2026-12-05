@@ -239,9 +239,9 @@ class Imagex implements JsonSerializable
 				'sizes' => $this->options->sizes,
 				'fetchpriority' => $this->options->loading === 'eager' ? 'high' : null,
 				'id' => $artDirectionId,
-				// With a CSP nonce, focus styles go into getArtDirectionStyles() instead: strict
+				// With a CSP nonce, focus point styles go into getArtDirectionStyles() instead: strict
 				// CSPs block style attributes, and nonces only apply to <style> elements
-				'style' => $this->options->focus && $this->options->nonce === null ? ['object-fit: cover;', 'object-position: ' . resolveFocusValue($this->options->image) . ';'] : [],
+				'style' => $this->options->focusPoint && $this->options->nonce === null ? ['object-fit: cover;', 'object-position: ' . resolveFocusValue($this->options->image) . ';'] : [],
 			],
 			'eager' => [
 				'srcset' => $srcset,
@@ -285,7 +285,7 @@ class Imagex implements JsonSerializable
 
 	/**
 	 * Generates scoped CSS for art-directed sources that change the aspect ratio
-	 * and/or (when the `focus` option is enabled) the focus point of the image.
+	 * and/or (when the `focusPoint` option is enabled) the focus point of the image.
 	 *
 	 * A <source>'s `media`/`ratio`/`image` only ever influences which thumbnail
 	 * is picked by the browser — the rendered <img> keeps the default ratio and
@@ -301,7 +301,7 @@ class Imagex implements JsonSerializable
 	 * untrusted/content-field input. `focus` values, which do come from a
 	 * Panel-editable content field, are validated in resolveFocusValue().
 	 *
-	 * With a `nonce` set (for a strict Content Security Policy), the `focus`
+	 * With a `nonce` set (for a strict Content Security Policy), the `focusPoint`
 	 * styles are emitted here as a base `#id` rule instead of an inline `style`
 	 * attribute on the <img>: CSP nonces only apply to <style> elements.
 	 *
@@ -315,7 +315,7 @@ class Imagex implements JsonSerializable
 
 		$rules = $this->getArtDirectionRules();
 
-		if ($this->options->focus && $this->options->nonce !== null) {
+		if ($this->options->focusPoint && $this->options->nonce !== null) {
 			array_unshift($rules, $this->getImgSelector() . ' { object-fit: cover; object-position: ' . resolveFocusValue($this->options->image) . '; }');
 		}
 
@@ -414,7 +414,7 @@ class Imagex implements JsonSerializable
 
 		$defaults = [
 			'aspect-ratio' => $this->getRatioCss($this->options->ratio, $this->options->image),
-			'object-position' => $this->options->focus ? resolveFocusValue($this->options->image) : null,
+			'object-position' => $this->options->focusPoint ? resolveFocusValue($this->options->image) : null,
 		];
 
 		$sources = [];
@@ -424,7 +424,7 @@ class Imagex implements JsonSerializable
 			$sources[] = [
 				'media' => $source['media'],
 				'aspect-ratio' => $this->getRatioCss($source['ratio'], $sourceImage),
-				'object-position' => $this->options->focus ? resolveFocusValue($sourceImage) : null,
+				'object-position' => $this->options->focusPoint ? resolveFocusValue($sourceImage) : null,
 			];
 		}
 

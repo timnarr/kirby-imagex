@@ -35,7 +35,8 @@ final class Options
 		// Deprecated per image: pass the weights to 'compareFormats'. The global option stays.
 		'compareFormatsWeights' => null,
 		'customLazyLoading' => null,
-		'focus' => false,
+		// Apply the image's focus point as object-position
+		'focusPoint' => false,
 		'formats' => null,
 		'image' => null,
 		// null: 'eager' with preload, otherwise 'lazy'
@@ -53,6 +54,7 @@ final class Options
 
 	/** Renamed options, keyed by their new name: the old name. The old name still works, with a deprecation warning. */
 	private const RENAMED_OPTIONS = [
+		'focusPoint' => 'focus',
 		'preset' => 'srcset',
 	];
 
@@ -77,7 +79,7 @@ final class Options
 		public readonly string $ratio,
 		public readonly string $preset,
 		public readonly bool $compareFormats,
-		public readonly bool $focus,
+		public readonly bool $focusPoint,
 		public readonly string|null $nonce,
 		public readonly bool $preload,
 		public readonly string|null $sizes,
@@ -149,7 +151,7 @@ final class Options
 			ratio: $options['ratio'],
 			preset: $options['preset'],
 			compareFormats: $compareFormats,
-			focus: $options['focus'],
+			focusPoint: $options['focusPoint'],
 			nonce: $nonce,
 			preload: $options['preload'],
 			sizes: $options['sizes'],
@@ -243,7 +245,7 @@ final class Options
 			throw new InvalidArgumentException('[kirby-imagex] Invalid option: preset. Must be a string matching a "thumbs.srcsets" preset name.');
 		}
 
-		foreach (['focus', 'preload'] as $name) {
+		foreach (['focusPoint', 'preload'] as $name) {
 			if (!is_bool($options[$name])) {
 				throw new InvalidArgumentException("[kirby-imagex] Invalid option: {$name}. Must be a boolean.");
 			}

@@ -65,7 +65,7 @@ Every global option except `cache` and `stack` can be overridden for a single im
 | `relativeUrls` | `false` | Boolean | Output root-relative image URLs (`/media/…`) when active. Only the origin of your site URL is removed, so subfolder installs and multi-language sites keep working. |
 | `stack` | `null` | String or `null` | Name of a Kirby [template stack](#head-elements-via-template-stacks) in your `<head>` (e.g. `'imagex-head'`). When set, Imagex pushes its `<style>` elements and preload links into it instead of rendering styles next to the `<picture>`. Required for the `preload` snippet option. |
 
-`customLazyloading` and `noSrcsetInImg` were renamed to `customLazyLoading` and `srcsetInImg` (with the opposite value), and the format `'originalformat'` to `'original'`. `addOriginalFormatAsSource` is deprecated: add `'original'` to `formats` instead. The snippet option `compareFormatsWeights` is deprecated as well: pass the weights to `compareFormats`. The snippet option `srcset` was renamed to `preset`. The old names still work, with a deprecation warning in debug mode, but will be removed in a future release.
+`customLazyloading` and `noSrcsetInImg` were renamed to `customLazyLoading` and `srcsetInImg` (with the opposite value), and the format `'originalformat'` to `'original'`. `addOriginalFormatAsSource` is deprecated: add `'original'` to `formats` instead. The snippet option `compareFormatsWeights` is deprecated as well: pass the weights to `compareFormats`. The snippet options `srcset` and `focus` were renamed to `preset` and `focusPoint`. The old names still work, with a deprecation warning in debug mode, but will be removed in a future release.
 
 ## Adjust Kirby's Thumbs Config and Add Srcset Presets
 The srcset configuration is still set up as you know it from Kirby, [like described here](https://getkirby.com/docs/reference/objects/cms/file/srcset#define-presets__extended-example).
@@ -218,8 +218,8 @@ Only `image` is required — everything else has sane defaults. The same options
 | `attributes` | `[]` | Array | HTML attributes grouped by element: `picture`, `img`, `sources`. Each can be flat (auto-converted to `shared`) or use the full `shared`/`eager`/`lazy` structure for loading-mode-specific attributes. Other keys (e.g. `image` instead of `img`) throw an error. |
 | `artDirection` | `[]` | Array | Art-directed sources with `media` (required, a media condition — we recommend the [range syntax](https://www.w3.org/TR/mediaqueries-4/#mq-range-context) like `(width >= 800px)`), `ratio`, `image`, and `attributes` options. Other keys throw an error. Order matters! Browsers use the first `<source>` with a matching media condition. Order width-based media queries from large to small. Per entry: `attributes` can be flat or structured, just like `attributes.sources`. `image` is optional — omit it to reuse the main `image` at a different ratio without needing a second file. `ratio` is optional — falls back to `'intrinsic'` (not the main `ratio`). [Read more about art-directed `<img>` styles here](#art-directed-img-styles). |
 | `compareFormats` | `false` | Boolean, String or Array | In some cases AVIF files can be larger than WebP. If this option is set to `true`, it enables a dynamic size comparison between the specified image formats, weighted by the global `compareFormatsWeights`. Pass a weights preset (`'mobile'`, `'desktop'`, `'balanced'`) or a weights array instead of `true` to compare with those, e.g. `'compareFormats' => 'desktop'`. ⚠️ The `formats` order in `config.php` matters here! [Read more about it here](#dynamic-format-size-handling). |
-| `focus` | `false` | Boolean | Applies the image's Kirby `focus` field (the same one `thumb(['crop' => true])` already uses for cropping) as `object-position` on the `<img>`, plus `object-fit: cover`. Falls back to `'center'` when no focus point is set. [Read more here](#focus-point-support). |
-| `nonce` | `null` | String or Boolean | CSP nonce for the generated `<style>` element. `true` uses Kirby's nonce (`$kirby->nonce()`), `false` none, `null` the global option. With a nonce set, the `focus` styles are also moved from the `<img>`'s `style` attribute into that `<style>` element, so the output works with a strict Content Security Policy. [Read more here](#content-security-policy-csp). |
+| `focusPoint` | `false` | Boolean | Applies the image's Kirby `focus` field (the same one `thumb(['crop' => true])` already uses for cropping) as `object-position` on the `<img>`, plus `object-fit: cover`. Falls back to `'center'` when no focus point is set. [Read more here](#focus-point-support). |
+| `nonce` | `null` | String or Boolean | CSP nonce for the generated `<style>` element. `true` uses Kirby's nonce (`$kirby->nonce()`), `false` none, `null` the global option. With a nonce set, the `focusPoint` styles are also moved from the `<img>`'s `style` attribute into that `<style>` element, so the output works with a strict Content Security Policy. [Read more here](#content-security-policy-csp). |
 | `formats` | `null` | Array or `null` | Overrides the global [`formats`](#global-options) for this image, e.g. `['webp']` or `[]` for no modern formats at all. `null` uses the global option. Each format needs its srcset preset (`my-srcset-webp`, …). Useful for animated GIFs, see "[Files Kirby Can't Resize and Animated GIFs](#files-kirby-cant-resize-and-animated-gifs)". |
 | `preload` | `false` | Boolean | Adds `<link rel="preload">` elements for this image to the `<head>`, so the browser starts fetching it before it reaches the `<picture>`. Sets `loading` to `'eager'` (an explicit `'lazy'` throws). For `imagex-picture`, it requires the global `stack` option (`imagex-picture-json` returns the links under `preloadLinks` instead). Use it for your LCP image only. [Read more here](#preload-links). |
 | `customLazyLoading`, `relativeUrls`, `srcsetInImg` | `null` | Like the global option | Override the [global option](#global-options) of the same name for this image, e.g. `'srcsetInImg' => false`. `null` uses the global option. |
@@ -231,7 +231,7 @@ $options = [
   'loading' => $isCritical ? 'eager' : 'lazy',
   'preset' => 'my-srcset',
   'ratio' => '1/1',
-  'focus' => true, // apply the image's focus point as object-position
+  'focusPoint' => true, // apply the image's focus point as object-position
   'sizes' => '760px', // for the <img> and every <source>
 
   'attributes' => [
@@ -249,7 +249,7 @@ $options = [
           $setThisClassWhenTrue ? 'optional-class' : null
         ],
         'alt' => $image->alt(),
-        // `object-fit`/`object-position` from the focus point are handled by the `focus` option — see below.
+        // `object-fit`/`object-position` from the focus point are handled by the `focusPoint` option — see below.
         'style' => ['background-color: red;'],
         'data-attr' => 'my-img-attribute',
       ],
@@ -317,7 +317,7 @@ snippet('imagex-picture', $options);
 See [overriding-attributes.md](/docs/examples/overriding-attributes.md) for more examples including LQIP placeholders and dimension overrides.
 
 ### Focus Point Support
-Kirby's native `focus` content field is already used by `thumb(['crop' => true])` to anchor cropping — Imagex's srcset presets pick this up automatically since `crop` is always `true` there. Set `'focus' => true` in the snippet options to also apply it as CSS on the `<img>`:
+Kirby's native `focus` content field is already used by `thumb(['crop' => true])` to anchor cropping — Imagex's srcset presets pick this up automatically since `crop` is always `true` there. Set `'focusPoint' => true` in the snippet options to also apply it as CSS on the `<img>`:
 
 ```php
 <?php
@@ -325,7 +325,7 @@ $options = [
   'image' => $image->toFile(),
   'ratio' => '1/1',
   'preset' => 'my-srcset',
-  'focus' => true,
+  'focusPoint' => true,
 ];
 ?>
 
@@ -335,9 +335,9 @@ $options = [
 This adds `object-fit: cover;` and `object-position: <focus value>;` (falling back to `'center'` when no focus point is set, or when the field's content isn't a valid CSS position value) to the `<img>`'s `style` attribute. It's useful whenever the `<img>` is displayed at an aspect ratio or in a container that doesn't exactly match the cropped thumbnail. Like every other default, it can be overridden via `attributes.img` — `style` values are merged, so your own declarations simply take precedence in the cascade.
 
 ### Art-Directed `<img>` Styles
-An `artDirection` entry's `ratio` only controls the crop of **that source's own thumbnail** (see the [`artDirection` option above](#snippet-options)) — it decides which file the browser fetches. It does **not** change the `<img>` element's own ratio: Imagex always derives the `<img>`'s `width`/`height`/`style` from the base `ratio` (and, with `focus` enabled, the base image's focus point), regardless of which `<source>` the browser actually matched. This is a browser limitation, not an Imagex one: `<picture>` swaps which file is loaded, not the `<img>`'s own CSS.
+An `artDirection` entry's `ratio` only controls the crop of **that source's own thumbnail** (see the [`artDirection` option above](#snippet-options)) — it decides which file the browser fetches. It does **not** change the `<img>` element's own ratio: Imagex always derives the `<img>`'s `width`/`height`/`style` from the base `ratio` (and, with `focusPoint` enabled, the base image's focus point), regardless of which `<source>` the browser actually matched. This is a browser limitation, not an Imagex one: `<picture>` swaps which file is loaded, not the `<img>`'s own CSS.
 
-To keep the `<img>` visually in sync, call `$imagex->getArtDirectionStyles()` — it returns `@media`-scoped CSS (targeting the `<img>`'s `id`, which is generated automatically unless you set your own) for every `artDirection` entry whose `ratio` or (with `focus` enabled) `image` differs from the default. The `imagex-picture` snippet already does this for you:
+To keep the `<img>` visually in sync, call `$imagex->getArtDirectionStyles()` — it returns `@media`-scoped CSS (targeting the `<img>`'s `id`, which is generated automatically unless you set your own) for every `artDirection` entry whose `ratio` or (with `focusPoint` enabled) `image` differs from the default. The `imagex-picture` snippet already does this for you:
 
 ```php
 <?php
@@ -345,7 +345,7 @@ $options = [
   'image' => $image->toFile(),
   'ratio' => '3/2',
   'preset' => 'my-srcset',
-  'focus' => true,
+  'focusPoint' => true,
   'artDirection' => [
     [
       'media' => '(width >= 800px)',
@@ -370,7 +370,7 @@ $options = [
 Rules are only generated when at least one source actually changes the `aspect-ratio` or `object-position` — if none does, there's no `<style>` element and no generated `id`. Once one source changes a property, every source gets a rule for it, output in reverse order: several media queries can match at once, and CSS applies the last matching rule while `<picture>` uses the first matching `<source>`. When using `imagex-picture-json` for headless output, the same CSS string is available under the top-level `artDirectionStyles` key (an empty string if there are no rules) so the consuming frontend can inject it itself. With the global [`stack` option](#head-elements-via-template-stacks) set, the `<style>` element goes into the `<head>` instead.
 
 ### Content Security Policy (CSP)
-Imagex can output inline CSS in two places: the `<style>` element with [art-directed `<img>` styles](#art-directed-img-styles), and the `<img>`'s `style` attribute for [`focus`](#focus-point-support). A strict CSP (`style-src` without `'unsafe-inline'`) blocks both.
+Imagex can output inline CSS in two places: the `<style>` element with [art-directed `<img>` styles](#art-directed-img-styles), and the `<img>`'s `style` attribute for [`focusPoint`](#focus-point-support). A strict CSP (`style-src` without `'unsafe-inline'`) blocks both.
 
 Pass the nonce your CSP header uses via the `nonce` option, per image or once globally. `true` uses Kirby's nonce, `$kirby->nonce()`: use it in your CSP header as well, e.g. `style-src 'nonce-<?= $kirby->nonce() ?>'`.
 
@@ -386,7 +386,7 @@ return [
 ```php
 <?php snippet('imagex-picture', [
   'image' => $image->toFile(),
-  'focus' => true,
+  'focusPoint' => true,
   'nonce' => $cspNonce, // per image: the nonce from your Content-Security-Policy header
 ]) ?>
 ```
@@ -399,7 +399,7 @@ return [
 </picture>
 ```
 
-The `<style>` element gets the `nonce` attribute, and since nonces only apply to `<style>` elements (not `style` attributes), the `focus` styles move into it as an `#id` rule. Its specificity still beats class-based CSS. Style attributes you pass yourself via `attributes` stay inline — use classes instead when your CSP is strict. In the `imagex-picture-json` snippet, the nonce only moves the focus styles into `artDirectionStyles`; your frontend adds its own nonce when injecting them.
+The `<style>` element gets the `nonce` attribute, and since nonces only apply to `<style>` elements (not `style` attributes), the `focusPoint` styles move into it as an `#id` rule. Its specificity still beats class-based CSS. Style attributes you pass yourself via `attributes` stay inline — use classes instead when your CSP is strict. In the `imagex-picture-json` snippet, the nonce only moves the focus styles into `artDirectionStyles`; your frontend adds its own nonce when injecting them.
 
 ### Files Kirby Can't Resize and Animated GIFs
 **SVGs and other files Kirby can't resize** (`$file->isResizable()` is `false`) are rendered as a plain `<img>` with the original file as `src`: no `<source>` elements and no `srcset`, since every width and format would just be the original file again. `compareFormats` is skipped for them. `width` and `height` are still derived from the srcset preset and `ratio` as usual, so the `<img>` keeps reserving space (for `ratio: 'intrinsic'`, the SVG needs `width`/`height` attributes or a `viewBox`). The `<picture>` wrapper stays, so your `attributes.picture` keep working.
