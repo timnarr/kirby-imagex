@@ -93,7 +93,7 @@ Output, with shortened URLs:
 </picture>
 ```
 
-The browser picks AVIF if it supports it, otherwise WebP, otherwise the JPEG/PNG of the `<img>`. From that format it loads the width that fits `sizes`. That's it: only `image` is required, everything else has [defaults](#snippet-options). To add a `<figure>` or a caption, wrap the snippet in your own markup.
+The browser picks AVIF if it supports it, otherwise WebP, otherwise the original format of the `<img>`, e.g. JPEG. From that format it loads the width that fits `sizes`. That's it: only `image` is required, everything else has [defaults](#snippet-options). To add a `<figure>` or a caption, wrap the snippet in your own markup.
 
 ## Ratios and Srcset Presets
 Pass `ratio` as `x/y`, e.g. `'16/9'`. Every thumb is cropped to it, and `width` and `height` follow:
@@ -338,7 +338,7 @@ To use a JavaScript library like lazysizes instead of the browser's lazy loading
 </picture>
 ```
 
-Lazy images, while `customLazyLoading` is set to `true`, get `data-src` and `data-srcset` instead of `src`, `srcset` and `loading`, and your library swaps them in. Eager images are unchanged. See the [custom lazy loading example](/docs/examples/custom-lazy-loading.md).
+With `customLazyLoading`, lazy images get `data-src` and `data-srcset` instead of `src`, `srcset` and `loading`, and your library swaps them in. Eager images are unchanged. See the [custom lazy loading example](/docs/examples/custom-lazy-loading.md).
 
 ### Preload Links
 The browser only discovers an image when it reaches the `<picture>` in the HTML. A preload link in the `<head>` starts the download earlier. Use it for your LCP image, the largest image visible on load:
@@ -372,7 +372,7 @@ There's one link per source and only one format, so the browser doesn't download
 <details>
 <summary>How Imagex builds the links</summary>
 
-- **Only the first format.** In `<picture>`, AVIF and WebP each have their own `<source>`, and the browser uses the first one it supports. Preload links don't work that way: a browser that supports both would download both. So Imagex only preloads the first format in `formats`, usually AVIF. With `compareFormats`, it's the first format that isn't skipped. Browsers without support for preload links ignore the link and load the image as usual, just without the head start.
+- **Only the first format.** In `<picture>`, AVIF and WebP each have their own `<source>`, and the browser uses the first one it supports. Preload links don't work that way: a browser that supports both would download both. So Imagex only preloads the first format in `formats`, usually AVIF. With `compareFormats`, it's the first format that isn't skipped. Browsers without support for that format ignore the link and load the image as usual, just without the head start.
 - **Mutually exclusive media.** `<picture>` uses the first matching `<source>`, but every preload link with a matching `media` is fetched. So Imagex extends the `media` of each `artDirection` entry to exclude all earlier ones, and the main image only matches when no entry does. Earlier conditions are negated in range syntax where possible (`(width >= 800px)` or `(min-width: 800px)` → `(width < 800px)`), otherwise with `not (…)`.
 - **`imagesizes` is the `<source>`'s `sizes`**: the [`sizes` option](#sizes), or a `sizes` in `attributes.sources` or an `artDirection` entry's `attributes`. Without it, it's `100vw`.
 - **No `href`.** Browsers without `imagesrcset` support skip the link instead of fetching an image that might not be used. Only images without any `srcset` get an `href`: files Kirby can't resize, e.g. SVGs, or no formats combined with `srcsetInImg: false`.
