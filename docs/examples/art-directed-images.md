@@ -3,7 +3,7 @@
 1. [Ratio Change at Media Condition](#example-1-ratio-change-at-media-condition)
 2. [Image and Ratio Change at Media Condition](#example-2-image-and-ratio-change-at-media-condition)
 3. [Mixed: Some Sources Reuse the Main Image, Others Use a Different One](#example-3-mixed-some-sources-reuse-the-main-image-others-use-a-different-one)
-4. [Keeping the `<img>` in Sync with `getArtDirectionStyles()` and `focus`](#example-4-keeping-the-img-in-sync-with-getartdirectionstyles-and-focus)
+4. [Keeping the `<img>` in Sync with `getArtDirectionStyles()` and `focusPoint`](#example-4-keeping-the-img-in-sync-with-getartdirectionstyles-and-focuspoint)
 
 ## Example 1. Ratio Change at Media Condition
 
@@ -18,10 +18,9 @@ These are all default values, so you don't need to set them explicitly and I've 
 return [
   'timnarr.imagex' => [
     'cache' => true,
-    'customLazyloading' => false,
+    'customLazyLoading' => false,
     'formats' => ['avif', 'webp'],
-    'addOriginalFormatAsSource' => false,
-    'noSrcsetInImg' => false,
+    'srcsetInImg' => true,
     'relativeUrls' => false,
   ],
 ];
@@ -33,12 +32,12 @@ return [
 <?php
 $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg` and aspect ratio of 1/1
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '3/2', // and we set it to 3/2
   'artDirection' => [
     [
-      // change ratio to 21/9 at `(min-width: 800px)` — same image, no `image` key needed
-      'media' => '(min-width: 800px)',
+      // change ratio to 21/9 at `(width >= 800px)` — same image, no `image` key needed
+      'media' => '(width >= 800px)',
       'ratio' => '21/9'
       // no `image` → Imagex reuses the main image above
     ]
@@ -53,25 +52,25 @@ $options = [
 ```html
 <picture>
   <source
-    width="400" height="171" media="(min-width: 800px)" type="image/avif"
+    width="400" height="171" media="(width >= 800px)" type="image/avif"
     srcset="
       https://example.com/image-400x171-crop-52-65-q65-sharpen25.avif 400w,
       https://example.com/image-800x343-crop-52-65-q65-sharpen25.avif 800w">
+  <source
+    width="400" height="171" media="(width >= 800px)" type="image/webp"
+    srcset="
+      https://example.com/image-400x171-crop-52-65-q80-sharpen10.webp 400w,
+      https://example.com/image-800x343-crop-52-65-q80-sharpen10.webp 800w">
   <source
     width="400" height="267" type="image/avif"
     srcset="
       https://example.com/image-400x267-crop-52-65-q65-sharpen25.avif 400w,
       https://example.com/image-800x533-crop-52-65-q65-sharpen25.avif 800w">
   <source
-    width="400" height="171"  media="(min-width: 800px)" type="image/webp"
-    srcset="
-      https://example.com/image-400x171-crop-52-65-q75-sharpen10.webp 400w,
-      https://example.com/image-800x343-crop-52-65-q75-sharpen10.webp 800w">
-  <source
     width="400" height="267" type="image/webp"
     srcset="
-      https://example.com/image-400x267-crop-52-65-q75-sharpen10.webp 400w,
-      https://example.com/image-800x533-crop-52-65-q75-sharpen10.webp 800w">
+      https://example.com/image-400x267-crop-52-65-q80-sharpen10.webp 400w,
+      https://example.com/image-800x533-crop-52-65-q80-sharpen10.webp 800w">
   <img
     width="400" height="267" decoding="async" loading="lazy"
     src="https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg"
@@ -94,12 +93,12 @@ $options = [
 <?php
 $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg` and aspect ratio of 1/1
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '3/2', // and we set it to 3/2
   'artDirection' => [
     [
-      // but change it to 21/9 at `(min-width: 800px)` with a different image
-      'media' => '(min-width: 800px)',
+      // but change it to 21/9 at `(width >= 800px)` with a different image
+      'media' => '(width >= 800px)',
       'ratio' => '21/9',
       'image' => $mySecondImage->toFile() // let's assume: `different-image.png`
     ]
@@ -114,25 +113,25 @@ $options = [
 ```html
 <picture>
   <source
-    width="400" height="171" media="(min-width: 800px)" type="image/avif"
+    width="400" height="171" media="(width >= 800px)" type="image/avif"
     srcset="
       https://example.com/different-image-400x171-crop-52-65-q65-sharpen25.avif 400w,
       https://example.com/different-image-800x343-crop-52-65-q65-sharpen25.avif 800w">
+  <source
+    width="400" height="171" media="(width >= 800px)" type="image/webp"
+    srcset="
+      https://example.com/different-image-400x171-crop-52-65-q80-sharpen10.webp 400w,
+      https://example.com/different-image-800x343-crop-52-65-q80-sharpen10.webp 800w">
   <source
     width="400" height="267" type="image/avif"
     srcset="
       https://example.com/image-400x267-crop-52-65-q65-sharpen25.avif 400w,
       https://example.com/image-800x533-crop-52-65-q65-sharpen25.avif 800w">
   <source
-    width="400" height="171"  media="(min-width: 800px)" type="image/webp"
-    srcset="
-      https://example.com/different-image-400x171-crop-52-65-q75-sharpen10.webp 400w,
-      https://example.com/different-image-800x343-crop-52-65-q75-sharpen10.webp 800w">
-  <source
     width="400" height="267" type="image/webp"
     srcset="
-      https://example.com/image-400x267-crop-52-65-q75-sharpen10.webp 400w,
-      https://example.com/image-800x533-crop-52-65-q75-sharpen10.webp 800w">
+      https://example.com/image-400x267-crop-52-65-q80-sharpen10.webp 400w,
+      https://example.com/image-800x533-crop-52-65-q80-sharpen10.webp 800w">
   <img
     width="400" height="267" decoding="async" loading="lazy"
     src="https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg"
@@ -157,18 +156,18 @@ falls back to main image), while another breakpoint uses a completely different 
 <?php
 $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg`, portrait photo
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '3/4', // portrait on mobile
   'artDirection' => [
     [
       // at large screens: wide crop of the same image — no second file needed
-      'media' => '(min-width: 1200px)',
+      'media' => '(width >= 1200px)',
       'ratio' => '21/9',
       // no `image` → falls back to main image, just cropped differently
     ],
     [
       // at medium screens: a different image entirely (e.g. a landscape version)
-      'media' => '(min-width: 600px)',
+      'media' => '(width >= 600px)',
       'ratio' => '16/9',
       'image' => $landscapeImage->toFile(), // let's assume: `landscape.jpg`
     ],
@@ -179,24 +178,25 @@ $options = [
 <?php snippet('imagex-picture', $options) ?>
 ```
 
-## Example 4. Keeping the `<img>` in Sync with `getArtDirectionStyles()` and `focus`
+## Example 4. Keeping the `<img>` in Sync with `getArtDirectionStyles()` and `focusPoint`
 
 A `<source>`'s `media`/`ratio`/`image` only ever controls which thumbnail the browser *picks* — the
 rendered `<img>` itself always keeps the base `ratio` and focus point, no matter which source
-actually matched. `imagex-picture` calls `Imagex::getArtDirectionStyles()` automatically and renders
-the result in a `<style>` tag, so the `<img>` follows whichever art-directed source is currently active.
+actually matched. `imagex-picture` calls `Imagex::getArtDirectionStyles()` automatically and pushes
+the result as a `<style>` tag into the `imagex-styles` stack in the `<head>`,
+so the `<img>` follows whichever art-directed source is currently active.
 
 ### Snippet Options
 ```php
 <?php
 $options = [
   'image' => $image->toFile(), // portrait crop, focus point set in the panel
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '3/4',
-  'focus' => true, // apply focus point as object-position, and keep it in sync per source
+  'focusPoint' => true, // apply focus point as object-position, and keep it in sync per source
   'artDirection' => [
     [
-      'media' => '(min-width: 800px)',
+      'media' => '(width >= 800px)',
       'ratio' => '21/9',
       'image' => $wideImage->toFile(), // its own focus point, e.g. '30% 60%'
     ],
@@ -209,7 +209,10 @@ $options = [
 
 ### Final HTML Output
 ```html
-<style>@media (min-width: 800px) { #imagex-a1b2c3d4 { aspect-ratio: 21 / 9 !important; object-position: 30% 60% !important; } }</style>
+<!-- in the <head>, via the imagex-styles stack -->
+<style>@media (width >= 800px) { #imagex-a1b2c3d4 { aspect-ratio: 21 / 9 !important; object-position: 30% 60% !important; } }</style>
+
+<!-- in the <body> -->
 <picture>
   <!-- sources omitted for brevity, see examples above -->
   <img
@@ -223,7 +226,7 @@ $options = [
 </picture>
 ```
 
-Only sources whose `ratio` or (with `focus` enabled) `image` actually differ from the default produce
+Only sources whose `ratio` or (with `focusPoint` enabled) `image` actually differ from the default produce
 a rule — a source that only adds a `media` condition without changing either produces none. The `id`
 is generated automatically; pass your own via `attributes.img.id` to use it instead. See
 [overriding-attributes.md](/docs/examples/overriding-attributes.md) for more on attribute overrides.

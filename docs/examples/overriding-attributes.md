@@ -24,11 +24,11 @@ $options = [
       'lazy' => [
         'data-src' => null,                    // Remove attribute
         'src' => 'custom-placeholder.jpg',     // Override src
-        'loading' => 'custom-lazy',            // Override loading behavior
+        'loading' => 'eager',                  // Override loading behavior
       ],
     ],
   ],
-  'srcset' => 'my-srcset',
+  'preset' => 'my-srcset',
 ];
 
 snippet('imagex-picture', $options);
@@ -52,7 +52,7 @@ $options = [
       'alt' => $image->alt(),
     ],
   ],
-  'srcset' => 'my-srcset',
+  'preset' => 'my-srcset',
 ];
 
 snippet('imagex-picture', $options);
@@ -77,7 +77,7 @@ $options = [
       'src' => $image->thumb(['width' => 1200, 'height' => 1200, 'crop' => true])->url(),
     ],
   ],
-  'srcset' => 'my-srcset',
+  'preset' => 'my-srcset',
 ];
 ```
 
@@ -112,7 +112,7 @@ $options = [
       ],
     ],
   ],
-  'srcset' => 'my-srcset',
+  'preset' => 'my-srcset',
 ];
 ```
 

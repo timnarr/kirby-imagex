@@ -4,17 +4,32 @@ declare(strict_types = 1);
 
 use TimNarr\Imagex;
 
-// Picks the known options from the snippet's variables; Imagex applies the defaults
+// The instance echoed via $file->imagex(), or one built from the snippet's options (Imagex applies the defaults)
 $imagex = Imagex::fromSnippetData(get_defined_vars());
 
 $pictureAttributes = $imagex->getPictureAttributes();
 $pictureSources = $imagex->getPictureSources();
 $imgAttributes = $imagex->getImgAttributes();
 $artDirectionStyles = $imagex->getArtDirectionStyles();
+$preloadLinks = $imagex->getPreloadLinks();
+$styleElement = $artDirectionStyles !== ''
+	? '<style' . attr(['nonce' => $imagex->getNonce()], ' ') . '>' . $artDirectionStyles . '</style>'
+	: null;
+
+// Head elements go into template stacks, which Kirby renders in the <head>
+foreach ($preloadLinks as $link) {
+	push(Imagex::PRELOAD_STACK, '<link ' . attr($link) . '>', unique: true);
+}
+
+// Unless rendered inline, the <style> element goes into the stack as well
+if ($styleElement !== null && !$imagex->getInlineStyles()) {
+	push(Imagex::STYLE_STACK, $styleElement);
+	$styleElement = null;
+}
 ?>
 
-<?php if ($artDirectionStyles !== ''): ?>
-	<style<?= attr(['nonce' => $imagex->getNonce()], ' ') ?>><?= $artDirectionStyles ?></style>
+<?php if ($styleElement !== null): ?>
+	<?= $styleElement ?>
 <?php endif; ?>
 
 <picture <?= attr($pictureAttributes) ?>>

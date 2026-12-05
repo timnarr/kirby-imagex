@@ -14,10 +14,9 @@ These are all default values, so you don't need to set them explicitly and I've 
 return [
   'timnarr.imagex' => [
     'cache' => true,
-    'customLazyloading' => false,
+    'customLazyLoading' => false,
     'formats' => ['avif', 'webp'],
-    'addOriginalFormatAsSource' => false,
-    'noSrcsetInImg' => false,
+    'srcsetInImg' => true,
     'relativeUrls' => false,
   ],
 ];
@@ -29,7 +28,7 @@ return [
 <?php
 $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg` and aspect ratio of 1/1
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
 ];
 ?>
 
@@ -47,8 +46,8 @@ $options = [
   <source
     width="400" height="400" type="image/webp"
     srcset="
-      https://example.com/image-400x400-crop-52-65-q75-sharpen10.webp 400w,
-      https://example.com/image-800x800-crop-52-65-q75-sharpen10.webp 800w">
+      https://example.com/image-400x400-crop-52-65-q80-sharpen10.webp 400w,
+      https://example.com/image-800x800-crop-52-65-q80-sharpen10.webp 800w">
   <img
     width="400" height="400" decoding="async" loading="lazy"
     src="https://example.com/image-400x400-crop-52-65-q80-sharpen10.jpg"
@@ -70,19 +69,16 @@ $options = [
 <?php
 $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg` and aspect ratio of 1/1
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '16/9',
+  'sizes' => '(width >= 800px) 400px, 100vw', // for the <img> and every <source>
+  'focusPoint' => true, // object-fit: cover and the image's focus point as object-position
   'attributes' => [
     'img' => [
       'alt' => $image->toFile()->alt(),
-      'sizes' => '(min-width: 800px) 400px, 100vw',
       'class' => [
         'my-image',
         $conditionalClass ? 'my-image--variant' : null // let's assume $conditionalClass is `true`
-      ],
-      'style' => [
-        'object-fit: cover;',
-        'object-position: ' . $image->toFile()->focus() . ';'
       ]
     ]
   ]
@@ -96,17 +92,17 @@ $options = [
 ```html
 <picture>
   <source
-    width="400" height="225" type="image/avif"
+    width="400" height="225" type="image/avif" sizes="(width >= 800px) 400px, 100vw"
     srcset="
       https://example.com/image-400x225-crop-52-65-q65-sharpen25.avif 400w,
       https://example.com/image-800x450-crop-52-65-q65-sharpen25.avif 800w">
   <source
-    width="400" height="225" type="image/webp"
+    width="400" height="225" type="image/webp" sizes="(width >= 800px) 400px, 100vw"
     srcset="
-      https://example.com/image-400x225-crop-52-65-q75-sharpen10.webp 400w,
-      https://example.com/image-800x450-crop-52-65-q75-sharpen10.webp 800w">
+      https://example.com/image-400x225-crop-52-65-q80-sharpen10.webp 400w,
+      https://example.com/image-800x450-crop-52-65-q80-sharpen10.webp 800w">
   <img
-    class="my-image my-image--variant" sizes="(min-width: 800px) 400px, 100vw"
+    class="my-image my-image--variant" sizes="(width >= 800px) 400px, 100vw"
     style="object-fit: cover; object-position: 52% 65%;"
     width="400" height="225" decoding="async" loading="lazy"
     alt="A cat sits in the sun in front of yellow flowers."
@@ -129,17 +125,14 @@ $options = [
 <?php
 $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg` and aspect ratio of 1/1
-  'srcset' => 'imagex-demo',
+  'preset' => 'imagex-demo',
   'ratio' => '16/9',
+  'sizes' => '(width >= 800px) 400px, 100vw', // for the <img> and every <source>
+  'focusPoint' => true, // object-fit: cover and the image's focus point as object-position
   'attributes' => [
     'img' => [
       'alt' => $image->toFile()->alt(),
-      'sizes' => '(min-width: 800px) 400px, 100vw',
-      'class' => ['my-image'],
-      'style' => [
-        'object-fit: cover;',
-        'object-position: ' . $image->toFile()->focus() . ';'
-      ]
+      'class' => ['my-image']
     ],
     'picture' => [
       'class' => ['my-picture'],
@@ -156,17 +149,17 @@ $options = [
 ```html
 <picture class="my-picture" data-attr="some-data-attribute">
   <source
-    width="400" height="225" type="image/avif"
+    width="400" height="225" type="image/avif" sizes="(width >= 800px) 400px, 100vw"
     srcset="
       https://example.com/image-400x225-crop-52-65-q65-sharpen25.avif 400w,
       https://example.com/image-800x450-crop-52-65-q65-sharpen25.avif 800w">
   <source
-    width="400" height="225" type="image/webp"
+    width="400" height="225" type="image/webp" sizes="(width >= 800px) 400px, 100vw"
     srcset="
-      https://example.com/image-400x225-crop-52-65-q75-sharpen10.webp 400w,
-      https://example.com/image-800x450-crop-52-65-q75-sharpen10.webp 800w">
+      https://example.com/image-400x225-crop-52-65-q80-sharpen10.webp 400w,
+      https://example.com/image-800x450-crop-52-65-q80-sharpen10.webp 800w">
   <img
-    class="my-image" sizes="(min-width: 800px) 400px, 100vw"
+    class="my-image" sizes="(width >= 800px) 400px, 100vw"
     style="object-fit: cover; object-position: 52% 65%;"
     width="400" height="225" decoding="async" loading="lazy"
     alt="A cat sits in the sun in front of yellow flowers."
