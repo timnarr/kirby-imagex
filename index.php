@@ -11,6 +11,7 @@ Kirby::plugin('timnarr/imagex', [
 		'customLazyLoading' => false,
 		'formats' => ['avif', 'webp'],
 		'srcsetInImg' => true,
+		'nonce' => null,
 		'relativeUrls' => false,
 		'stack' => null,
 	],

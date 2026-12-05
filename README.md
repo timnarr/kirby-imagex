@@ -43,6 +43,7 @@ return [
     'customLazyLoading' => false,
     'formats' => ['avif', 'webp'],
     'srcsetInImg' => true,
+    'nonce' => null,
     'relativeUrls' => false,
     'stack' => null,
   ],
@@ -60,6 +61,7 @@ Every global option except `cache` and `stack` can be overridden for a single im
 | `customLazyLoading` | `false` | Boolean | Imagex will initially use native lazy loading with the `loading` attribute. Enable this option if you want to use a custom lazy loading library like lazysizes or any other JS-based solution. Imagex will then automatically use `data-src` and `data-srcset`. If you need something like `data-sizes="auto"` please use the snippet options to add it as a lazy HTML attribute. |
 | `formats` | `['avif', 'webp']` | Array with Strings | Define the modern image formats you want to use. ⚠️ Order matters here! You should go from the most to less modern format. The order in this array also affects the `compareFormats` snippet-option. [Read more about why the correct order is important](#why-order-matters). Don't add the original format by name (e.g. `'jpeg'`), since the image's format differs per upload. Use `'original'` instead: it adds a `<source>` in the image's own format, using the base srcset preset, at this position in the order, e.g. `['avif', 'webp', 'original']`. Useful when modern formats like AVIF or WebP can't be used, but you still need art-directed picture sources at different breakpoints / media conditions: `['original']`. |
 | `srcsetInImg` | `true` | Boolean | Set to `false` to only output the `src` attribute in the `<img>` tag. The smallest size from the given srcset-preset is used and the `srcset` attribute is omitted. |
+| `nonce` | `null` | String or Boolean | CSP nonce for the generated `<style>` elements of all images. `true` uses Kirby's nonce (`$kirby->nonce()`). [Read more here](#content-security-policy-csp). |
 | `relativeUrls` | `false` | Boolean | Output root-relative image URLs (`/media/…`) when active. Only the origin of your site URL is removed, so subfolder installs and multi-language sites keep working. |
 | `stack` | `null` | String or `null` | Name of a Kirby [template stack](#head-elements-via-template-stacks) in your `<head>` (e.g. `'imagex-head'`). When set, Imagex pushes its `<style>` elements and preload links into it instead of rendering styles next to the `<picture>`. Required for the `preload` snippet option. |
 
@@ -217,7 +219,7 @@ Only `image` is required — everything else has sane defaults. The same options
 | `artDirection` | `[]` | Array | Art-directed sources with `media` (required, a media condition — we recommend the [range syntax](https://www.w3.org/TR/mediaqueries-4/#mq-range-context) like `(width >= 800px)`), `ratio`, `image`, and `attributes` options. Other keys throw an error. Order matters! Browsers use the first `<source>` with a matching media condition. Order width-based media queries from large to small. Per entry: `attributes` can be flat or structured, just like `attributes.sources`. `image` is optional — omit it to reuse the main `image` at a different ratio without needing a second file. `ratio` is optional — falls back to `'intrinsic'` (not the main `ratio`). [Read more about art-directed `<img>` styles here](#art-directed-img-styles). |
 | `compareFormats` | `false` | Boolean, String or Array | In some cases AVIF files can be larger than WebP. If this option is set to `true`, it enables a dynamic size comparison between the specified image formats, weighted by the global `compareFormatsWeights`. Pass a weights preset (`'mobile'`, `'desktop'`, `'balanced'`) or a weights array instead of `true` to compare with those, e.g. `'compareFormats' => 'desktop'`. ⚠️ The `formats` order in `config.php` matters here! [Read more about it here](#dynamic-format-size-handling). |
 | `focus` | `false` | Boolean | Applies the image's Kirby `focus` field (the same one `thumb(['crop' => true])` already uses for cropping) as `object-position` on the `<img>`, plus `object-fit: cover`. Falls back to `'center'` when no focus point is set. [Read more here](#focus-point-support). |
-| `nonce` | `null` | String | CSP nonce for the generated `<style>` element. With a nonce set, the `focus` styles are also moved from the `<img>`'s `style` attribute into that `<style>` element, so the output works with a strict Content Security Policy. [Read more here](#content-security-policy-csp). |
+| `nonce` | `null` | String or Boolean | CSP nonce for the generated `<style>` element. `true` uses Kirby's nonce (`$kirby->nonce()`), `false` none, `null` the global option. With a nonce set, the `focus` styles are also moved from the `<img>`'s `style` attribute into that `<style>` element, so the output works with a strict Content Security Policy. [Read more here](#content-security-policy-csp). |
 | `formats` | `null` | Array or `null` | Overrides the global [`formats`](#global-options) for this image, e.g. `['webp']` or `[]` for no modern formats at all. `null` uses the global option. Each format needs its srcset preset (`my-srcset-webp`, …). Useful for animated GIFs, see "[Files Kirby Can't Resize and Animated GIFs](#files-kirby-cant-resize-and-animated-gifs)". |
 | `preload` | `false` | Boolean | Adds `<link rel="preload">` elements for this image to the `<head>`, so the browser starts fetching it before it reaches the `<picture>`. Sets `loading` to `'eager'` (an explicit `'lazy'` throws). For `imagex-picture`, it requires the global `stack` option (`imagex-picture-json` returns the links under `preloadLinks` instead). Use it for your LCP image only. [Read more here](#preload-links). |
 | `customLazyLoading`, `relativeUrls`, `srcsetInImg` | `null` | Like the global option | Override the [global option](#global-options) of the same name for this image, e.g. `'srcsetInImg' => false`. `null` uses the global option. |
@@ -370,13 +372,22 @@ Rules are only generated when at least one source actually changes the `aspect-r
 ### Content Security Policy (CSP)
 Imagex can output inline CSS in two places: the `<style>` element with [art-directed `<img>` styles](#art-directed-img-styles), and the `<img>`'s `style` attribute for [`focus`](#focus-point-support). A strict CSP (`style-src` without `'unsafe-inline'`) blocks both.
 
-Pass the nonce your CSP header uses via the `nonce` option:
+Pass the nonce your CSP header uses via the `nonce` option, per image or once globally. `true` uses Kirby's nonce, `$kirby->nonce()`: use it in your CSP header as well, e.g. `style-src 'nonce-<?= $kirby->nonce() ?>'`.
+
+```php
+// config.php
+return [
+  'timnarr.imagex' => [
+    'nonce' => true, // Kirby's nonce, or a string with your own
+  ],
+];
+```
 
 ```php
 <?php snippet('imagex-picture', [
   'image' => $image->toFile(),
   'focus' => true,
-  'nonce' => $cspNonce, // the nonce from your Content-Security-Policy header
+  'nonce' => $cspNonce, // per image: the nonce from your Content-Security-Policy header
 ]) ?>
 ```
 

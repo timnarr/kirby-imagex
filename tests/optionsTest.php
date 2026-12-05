@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace TimNarr;
 
+use Kirby\Cms\App;
 use Kirby\Content\Field;
 use Kirby\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
@@ -272,7 +273,7 @@ class OptionsTest extends ImagexTestCase
 	public function testInvalidNonceThrows()
 	{
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('Invalid option: nonce');
+		$this->expectExceptionMessage("Option 'nonce' must be a non-empty string, true for Kirby's nonce (\$kirby->nonce()) or false. Got: ''");
 
 		$this->imagex(['nonce' => '']);
 	}
@@ -491,5 +492,33 @@ class OptionsTest extends ImagexTestCase
 		$this->expectExceptionMessage("Option 'sizes' must be a non-empty string (e.g. '(width >= 800px) 50vw, 100vw') or null. Got: array");
 
 		$this->imagex(['sizes' => ['100vw']]);
+	}
+
+	public function testNonceTrueUsesKirbysNonce()
+	{
+		$this->assertSame(App::instance()->nonce(), $this->imagex(['nonce' => true])->getNonce());
+	}
+
+	public function testGlobalNonceOption()
+	{
+		$this->app(['timnarr.imagex.nonce' => true]);
+		$this->assertSame(App::instance()->nonce(), $this->imagex()->getNonce());
+		$this->assertSame('abc123', $this->imagex(['nonce' => 'abc123'])->getNonce());
+		$this->assertNull($this->imagex(['nonce' => false])->getNonce());
+	}
+
+	public function testNonceIsOffByDefault()
+	{
+		$this->assertNull($this->imagex()->getNonce());
+	}
+
+	public function testInvalidGlobalNonceNamesTheGlobalOption()
+	{
+		$this->app(['timnarr.imagex.nonce' => 1]);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage("Option 'timnarr.imagex.nonce' must be a non-empty string");
+
+		$this->imagex();
 	}
 }

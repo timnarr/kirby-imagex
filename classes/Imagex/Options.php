@@ -129,6 +129,7 @@ final class Options
 		$relativeUrls = self::getBoolOption($options, 'relativeUrls', $kirby);
 		$formats = self::resolveFormats(...self::resolveGlobalOption($options, 'formats', $kirby), addOriginalFormatAsSource: $addOriginalFormatAsSource);
 		$stack = self::resolveStack($kirby->option('timnarr.imagex.stack'));
+		$nonce = self::resolveNonce($options, $kirby);
 
 		if ($compareFormats && count($formats) <= 1) {
 			throw new InvalidArgumentException('[kirby-imagex] Not enough formats to determine the smallest. Please set "compareFormats" to false or use at least two formats (globally or via the "formats" option).');
@@ -143,7 +144,7 @@ final class Options
 			srcset: $options['srcset'],
 			compareFormats: $compareFormats,
 			focus: $options['focus'],
-			nonce: $options['nonce'],
+			nonce: $nonce,
 			preload: $options['preload'],
 			sizes: $options['sizes'],
 			imgAttributes: $imgAttributes,
@@ -234,10 +235,6 @@ final class Options
 
 		if ($options['sizes'] !== null && (!is_string($options['sizes']) || trim($options['sizes']) === '')) {
 			throw new InvalidArgumentException("[kirby-imagex] Option 'sizes' must be a non-empty string (e.g. '(width >= 800px) 50vw, 100vw') or null. Got: " . get_debug_type($options['sizes']));
-		}
-
-		if ($options['nonce'] !== null && (!is_string($options['nonce']) || $options['nonce'] === '')) {
-			throw new InvalidArgumentException('[kirby-imagex] Invalid option: nonce. Must be a non-empty string (e.g. kirby()->nonce()) or null.');
 		}
 
 		return $options;
@@ -351,6 +348,27 @@ final class Options
 		}
 
 		return $value;
+	}
+
+	/**
+	 * Resolves the `nonce` option, set per image or globally: a nonce string,
+	 * `true` for Kirby's nonce (`$kirby->nonce()`), or `false` for none.
+	 *
+	 * @param array $options The options with defaults applied.
+	 * @param App $kirby The Kirby instance to read the global option and nonce from.
+	 * @return string|null The nonce, or null for none.
+	 * @throws InvalidArgumentException If it's neither a non-empty string nor a boolean.
+	 */
+	private static function resolveNonce(array $options, App $kirby): string|null
+	{
+		[$nonce, $label] = self::resolveGlobalOption($options, 'nonce', $kirby);
+
+		return match (true) {
+			$nonce === null, $nonce === false => null,
+			$nonce === true => $kirby->nonce(),
+			is_string($nonce) && $nonce !== '' => $nonce,
+			default => throw new InvalidArgumentException("[kirby-imagex] {$label} must be a non-empty string, true for Kirby's nonce (\$kirby->nonce()) or false. Got: " . (is_string($nonce) ? "''" : get_debug_type($nonce))),
+		};
 	}
 
 	/**
