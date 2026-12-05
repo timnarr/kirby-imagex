@@ -86,11 +86,10 @@ If we now use the same image and config and switch this image to eager (`'loadin
     srcset="
       https://example.com/image-400x267-crop-52-65-q80-sharpen10.webp 400w,
       https://example.com/image-800x533-crop-52-65-q80-sharpen10.webp 800w">
-  <!-- fetchpriority="high" is added automatically when loading='eager' -->
-  <!-- You can override it by setting 'fetchpriority' => null in attributes.img -->
+  <!-- fetchpriority="high" is only added with 'preload' => true, for your LCP image -->
   <img
     width="400" height="267" class="my-img-component my-img-component--eager"
-    decoding="async" fetchpriority="high" sizes="400px"
+    decoding="async" sizes="400px"
     src="https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg"
     srcset="
       https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg 400w,

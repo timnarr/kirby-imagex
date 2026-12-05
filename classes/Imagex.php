@@ -247,7 +247,8 @@ class Imagex implements JsonSerializable
 				'height' => $height,
 				'decoding' => 'async',
 				'sizes' => $this->options->sizes,
-				'fetchpriority' => $this->options->loading === 'eager' ? 'high' : null,
+				// Only the preloaded (LCP) image: several eager images with high priority compete with it
+				'fetchpriority' => $this->options->preload ? 'high' : null,
 				'id' => $artDirectionId,
 				// With a CSP nonce, focus point styles go into getArtDirectionStyles() instead: strict
 				// CSPs block style attributes, and nonces only apply to <style> elements

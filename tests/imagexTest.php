@@ -125,9 +125,10 @@ class ImagexTest extends ImagexTestCase
 		$this->assertStringContainsString('800w', $attributes['srcset']);
 	}
 
-	public function testEagerImgGetsHighFetchpriority()
+	public function testOnlyThePreloadedImgGetsHighFetchpriority()
 	{
-		$this->assertSame('high', $this->imagex(['loading' => 'eager'])->getImgAttributes()['fetchpriority']);
+		$this->assertSame('high', $this->imagex(['preload' => true])->getImgAttributes()['fetchpriority']);
+		$this->assertNull($this->imagex(['loading' => 'eager'])->getImgAttributes()['fetchpriority'] ?? null);
 		$this->assertNull($this->imagex(['loading' => 'lazy'])->getImgAttributes()['fetchpriority'] ?? null);
 	}
 
@@ -446,7 +447,7 @@ class ImagexTest extends ImagexTestCase
 		$html = (string)$this->image()->imagex();
 
 		$this->assertMatchesRegularExpression('/<img [^>]*height="300"/', $html);
-		$this->assertStringNotContainsString('fetchpriority', $html);
+		$this->assertStringContainsString('loading="lazy"', $html);
 	}
 
 	public function testSnippetIgnoresAControllerVariableNamedImagex()

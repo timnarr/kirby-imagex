@@ -306,14 +306,16 @@ Images are lazy loaded by default: the browser only fetches them when they get c
 ```
 
 ```html
-<img decoding="async" fetchpriority="high" height="300" src="/media/…/image-400x300-crop.jpg" srcset="…" width="400">
+<img decoding="async" height="300" src="/media/…/image-400x300-crop.jpg" srcset="…" width="400">
 ```
 
-Compared to a lazy image, `loading="lazy"` is gone, and `fetchpriority="high"` tells the browser to load it before other images. Base the choice on your layout, e.g. a toggle field in the Panel or the position of the block:
+Compared to a lazy image, `loading="lazy"` is gone. Base the choice on your layout, e.g. a toggle field in the Panel or the position of the block:
 
 ```php
 'loading' => $isAboveTheFold ? 'eager' : 'lazy',
 ```
+
+Eager isn't the same as high priority: for your LCP image, the largest image visible on load, use [`preload`](#preload-links). It also adds `fetchpriority="high"`, which tells the browser to load the image before others. Only that one image should get it, since several high-priority images compete with each other.
 
 Imagex always sets `width` and `height`, so the browser reserves the space before the image loads and the layout doesn't jump. It also sets `decoding="async"`. You can change all of these via [`attributes`](#attributes).
 
@@ -376,7 +378,7 @@ There's one link per source and only one format, so the browser doesn't download
 - **`imagesizes` is the `<source>`'s `sizes`**: the [`sizes` option](#sizes), or a `sizes` in `attributes.sources` or an `artDirection` entry's `attributes`. Without it, it's `100vw`.
 - **No `href`.** Browsers without `imagesrcset` support skip the link instead of fetching an image that might not be used. Only images without any `srcset` get an `href`: files Kirby can't resize, e.g. SVGs, or no formats combined with `srcsetInImg: false`.
 - **`crossorigin` and `referrerpolicy` come from the `<img>`**, e.g. from `attributes.img`. The browser only reuses a preloaded file if the request matches, otherwise it downloads the image twice.
-- `fetchpriority="high"` is set on every link.
+- `fetchpriority="high"` is set on every link and on the `<img>`.
 
 See the [preload links example](/docs/examples/preload-links.md).
 
@@ -593,11 +595,11 @@ The options of the `imagex-picture` and `imagex-picture-json` snippets, [`$file-
 | `ratio` | `'intrinsic'` | Aspect ratio as `'x/y'`. `'intrinsic'` uses the image's own ratio. See [Ratios](#ratios-and-srcset-presets). |
 | `preset` | `'default'` | Base name of the [srcset preset](#ratios-and-srcset-presets), without the format suffix. |
 | `sizes` | `null` | The [`sizes`](#sizes) of the `<img>` and every `<source>`. |
-| `loading` | `'lazy'` | `'lazy'` or `'eager'`. `'eager'` sets `fetchpriority="high"`. `preload` makes it `'eager'`. See [Loading](#loading-and-critical-images). |
+| `loading` | `'lazy'` | `'lazy'` or `'eager'`. `preload` makes it `'eager'` and adds `fetchpriority="high"`. See [Loading](#loading-and-critical-images). |
 | `attributes` | `[]` | HTML attributes for `picture`, `img` and `sources`. See [Attributes](#attributes). |
 | `artDirection` | `[]` | Sources with their own `media`, `ratio`, `image` and `attributes`. See [Art Direction](#art-direction). |
 | `focusPoint` | `false` | Applies the image's focus point as `object-position`. See [Focus Point](#focus-point). |
-| `preload` | `false` | Adds [preload links](#preload-links) to the `<head>`. For your LCP image only. |
+| `preload` | `false` | Adds [preload links](#preload-links) to the `<head>` and `fetchpriority="high"` to the `<img>`. For your LCP image only. |
 | `compareFormats` | `false` | `true`, a weights preset or a weights array: [skips formats that are larger than a later one](#smaller-files-with-compareformats). |
 | `formats` | `null` | Overrides the global `formats` for this image, e.g. `['webp']` or `[]`. See [Animated GIFs](#svgs-and-animated-gifs). |
 | `nonce` | `null` | Overrides the global `nonce`: a string, `true` for Kirby's nonce, `false` for none. See [CSP](#content-security-policy-csp). |
