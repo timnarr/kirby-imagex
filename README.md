@@ -149,7 +149,7 @@ For more background, see this [article on AVIF and WebP quality settings](https:
 Imagex adds `sizes` to the `<img>` and every `<source>`, because a `<source>` doesn't inherit it from the `<img>`. See the [Quick Start](#render-an-image) for the output. To set a different `sizes` for one element, pass it in [`attributes`](#attributes).
 
 ## Art Direction
-Art direction means showing a different crop or a different image depending on the screen. Pass one entry per media condition:
+Art direction means showing a different crop or a different image depending on a condition. Pass one entry per media condition:
 
 ```php
 <?php snippet('imagex-picture', [
@@ -190,8 +190,26 @@ Each entry takes:
 
 **Order matters.** The browser takes the first `<source>` that matches. List wide conditions before narrow ones: `(width >= 1200px)`, then `(width >= 800px)`. The main image always comes last, so an entry wins wherever its condition matches.
 
+### Other Media Conditions
+`media` takes any media condition, not only widths: a dark version of the image in dark mode, a portrait crop on portrait screens, or a condition that combines width and dark mode:
+
+```php
+<?php snippet('imagex-picture', [
+  'image' => $image,
+  'ratio' => '3/2',
+  'artDirection' => [
+    ['media' => '(width >= 800px) and (prefers-color-scheme: dark)', 'ratio' => '21/9', 'image' => $wideDarkImage],
+    ['media' => '(width >= 800px)', 'ratio' => '21/9', 'image' => $wideImage],
+    ['media' => '(prefers-color-scheme: dark)', 'ratio' => '3/2', 'image' => $darkImage],
+    ['media' => '(orientation: portrait)', 'ratio' => '3/4'],
+  ],
+]) ?>
+```
+
+The most specific condition comes first: a wide screen in dark mode matches the first two entries, and the first one wins. The dark entry repeats `'3/2'`, since without `ratio` it would use the ratio of `$darkImage`.
+
 ### Keeping the `<img>` in Sync
-The `<style>` element in the output above is needed because of how `<picture>` works: a `<source>` only swaps the *file*. The `<img>` keeps the size of the main image, 3/2 here, so the 21/9 image would be squeezed into a 3/2 box. Imagex adds CSS that gives the `<img>` the ratio of the active source.
+The `<style>` element in the [first example's output](#art-direction) is needed because of how `<picture>` works: a `<source>` only swaps the *file*. The `<img>` keeps the size of the main image, 3/2 here, so the 21/9 image would be squeezed into a 3/2 box. Imagex adds CSS that gives the `<img>` the ratio of the active source.
 
 - The `<style>` element goes into the [`imagex-styles` stack](#place-the-imagex-stacks-in-your-head).
 - It only exists when an entry changes the ratio, or with [`focusPoint`](#focus-point) the focus point. Otherwise there's no `<style>` and no `id`.
