@@ -184,7 +184,7 @@ Each entry takes:
 | Key | Description |
 | --- | ----------- |
 | `media` | Required. A media condition, ideally in [range syntax](https://www.w3.org/TR/mediaqueries-4/#mq-range-context): `(width >= 800px)`. |
-| `ratio` | Optional. Without it, the entry uses its image's own ratio, not the main `ratio`. |
+| `ratio` | Optional. Defaults to `'intrinsic'`: the entry's image keeps its own ratio. The snippet's `ratio` isn't inherited. |
 | `image` | Optional. Without it, the entry uses the main image, e.g. to only change the ratio. |
 | `attributes` | Optional. Attributes for this entry's `<source>` elements, like [`attributes.sources`](#attributes). |
 
