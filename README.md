@@ -114,7 +114,7 @@ Without `ratio`, the image keeps its own ratio (`'intrinsic'`). The same preset 
 
 **Good to know**
 - You don't need `crop` in your presets: Imagex always crops, or the ratio would be lost. Kirby crops around the image's [focus point](#focus-point). A position like `'top left'` in the preset is kept and wins over the focus point.
-- With your own preset name, the format presets follow it: `'preset' => 'my-srcset'` needs `my-srcset-avif` and `my-srcset-webp`, one for each entry in [`formats`](#global-options).
+- With your own preset name, the format presets follow it: `'preset' => 'my-srcset'` needs `my-srcset-avif` and `my-srcset-webp`, one for each modern format in [`formats`](#global-options). `'original'` uses `my-srcset` itself.
 
 **Which quality?** AVIF and WebP need different values than JPEG to look the same. Rule of thumb: **AVIF = JPEG − 15** and **WebP = JPEG + 5**. From JPEG 80 upwards, use the same value for WebP as for JPEG.
 
@@ -578,7 +578,7 @@ Every option except `cache` can be overridden per image with the [snippet option
 | `cache` | `true` | Caches the result of [`compareFormats`](#cache). |
 | `compareFormatsWeights` | `'mobile'` | Weights for [`compareFormats`](#smaller-files-with-compareformats): `'mobile'`, `'desktop'`, `'balanced'` or an array. |
 | `customLazyLoading` | `false` | Outputs `data-src`/`data-srcset` for a [JavaScript lazy loading library](#custom-lazy-loading). |
-| `formats` | `['avif', 'webp']` | The modern formats, from most to least modern: `<picture>` uses the first one the browser supports. Each needs a [format preset](#ratios-and-srcset-presets). Use `'original'` for a `<source>` in the image's own format, e.g. `['avif', 'webp', 'original']`, or `['original']` for art direction without modern formats. Don't add the original format by name, like `'jpeg'`, since it differs per upload. |
+| `formats` | `['avif', 'webp']` | The modern formats, from most to least modern: `<picture>` uses the first one the browser supports. Each needs a [format preset](#ratios-and-srcset-presets). Use `'original'` for a `<source>` in the image's own format, with the base preset, e.g. `['avif', 'webp', 'original']`, or `['original']` for art direction without modern formats. Don't add the original format by name, like `'jpeg'`, since it differs per upload. |
 | `nonce` | `null` | CSP nonce for the `<style>` elements: a string, `true` for Kirby's nonce, or `false`/`null` for none. See [CSP](#content-security-policy-csp). |
 | `relativeUrls` | `false` | Outputs root-relative URLs (`/media/…`). Only the origin is removed, so subfolder installs and multi-language sites keep working. |
 | `srcsetInImg` | `true` | With `false`, the `<img>` only gets a `src` with the smallest width of the preset, no `srcset`. |
