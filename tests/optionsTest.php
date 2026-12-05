@@ -303,7 +303,7 @@ class OptionsTest extends ImagexTestCase
 	{
 		$this->app(['debug' => true, 'timnarr.imagex.addOriginalFormatAsSource' => true]);
 
-		$this->expectUserDeprecationMessage("[kirby-imagex] Option 'timnarr.imagex.addOriginalFormatAsSource' is deprecated. Add 'original' to 'formats' instead, e.g. ['avif', 'webp', 'original'].");
+		$this->expectUserDeprecationMessage("[kirby-imagex] The option 'timnarr.imagex.addOriginalFormatAsSource' is deprecated. Add 'original' to 'formats' instead, e.g. ['avif', 'webp', 'original'].");
 
 		// Also with the snippet option 'formats'
 		$this->assertSame(['image/webp', 'image/jpeg'], array_column($this->imagex(['formats' => ['webp']])->getPictureSources(), 'type'));
@@ -359,7 +359,7 @@ class OptionsTest extends ImagexTestCase
 	{
 		$this->app(['debug' => true]);
 
-		$this->expectUserDeprecationMessage("[kirby-imagex] Option 'addOriginalFormatAsSource' is deprecated. Add 'original' to 'formats' instead, e.g. ['avif', 'webp', 'original'].");
+		$this->expectUserDeprecationMessage("[kirby-imagex] The option 'addOriginalFormatAsSource' is deprecated. Add 'original' to 'formats' instead, e.g. ['avif', 'webp', 'original'].");
 
 		$sources = $this->imagex(['addOriginalFormatAsSource' => true])->getPictureSources();
 
@@ -424,7 +424,7 @@ class OptionsTest extends ImagexTestCase
 	{
 		$this->app(['debug' => true]);
 
-		$this->expectUserDeprecationMessage("[kirby-imagex] The per-image option 'compareFormatsWeights' is deprecated. Pass the weights to 'compareFormats' instead, e.g. 'compareFormats' => 'desktop'.");
+		$this->expectUserDeprecationMessage("[kirby-imagex] The option 'compareFormatsWeights' is deprecated. Pass the weights to 'compareFormats' instead, e.g. 'compareFormats' => 'desktop'. The global option 'timnarr.imagex.compareFormatsWeights' stays.");
 
 		$options = $this->options($this->imagex(['compareFormats' => true, 'compareFormatsWeights' => 'desktop']));
 

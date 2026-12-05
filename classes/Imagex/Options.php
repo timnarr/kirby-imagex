@@ -351,7 +351,7 @@ final class Options
 		}
 
 		if ($options['compareFormatsWeights'] !== null) {
-			Helpers::deprecated("[kirby-imagex] The per-image option 'compareFormatsWeights' is deprecated. Pass the weights to 'compareFormats' instead, e.g. 'compareFormats' => 'desktop'.");
+			Helpers::deprecated("[kirby-imagex] The option 'compareFormatsWeights' is deprecated. Pass the weights to 'compareFormats' instead, e.g. 'compareFormats' => 'desktop'. The global option 'timnarr.imagex.compareFormatsWeights' stays.");
 		}
 
 		if (is_bool($compareFormats)) {
@@ -379,7 +379,8 @@ final class Options
 			return false;
 		}
 
-		Helpers::deprecated("[kirby-imagex] {$label} is deprecated. Add 'original' to 'formats' instead, e.g. ['avif', 'webp', 'original'].");
+		// $label is e.g. "Option 'addOriginalFormatAsSource'"
+		Helpers::deprecated('[kirby-imagex] The ' . lcfirst($label) . " is deprecated. Add 'original' to 'formats' instead, e.g. ['avif', 'webp', 'original'].");
 
 		if (!is_bool($value)) {
 			throw new InvalidArgumentException("[kirby-imagex] {$label} must be a boolean. Got: " . get_debug_type($value));
