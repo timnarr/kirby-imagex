@@ -246,7 +246,7 @@ class Imagex implements JsonSerializable
 				'width' => $width,
 				'height' => $height,
 				'decoding' => 'async',
-				'sizes' => $this->options->sizes,
+				'sizes' => $this->getDefaultSizes(),
 				// Only the preloaded (LCP) image: several eager images with high priority compete with it
 				'fetchpriority' => $this->options->preload ? 'high' : null,
 				'id' => $artDirectionId,
@@ -271,6 +271,23 @@ class Imagex implements JsonSerializable
 
 		// Apply urlHandler to all URL-based attributes (handles user-overridden attributes)
 		return $this->imgAttributesCache = applyUrlHandlerToAttributes($mergedAttributes, $this->options->relativeUrls);
+	}
+
+	/**
+	 * The `sizes` of the <img> and every <source>: the `sizes` option, or for
+	 * natively lazy loaded images 'auto, 100vw'. With 'auto', the browser uses the
+	 * width the image is laid out with instead of the whole viewport, so it doesn't
+	 * load a larger file than needed. Browsers without support use '100vw', like
+	 * without `sizes`. 'auto' is only valid together with loading="lazy", so eager
+	 * images (and their preload links) and custom lazy loading don't get it.
+	 *
+	 * @return string|null The `sizes` value, or null for none.
+	 */
+	private function getDefaultSizes(): string|null
+	{
+		$nativeLazy = $this->options->loading === 'lazy' && !$this->options->customLazyLoading;
+
+		return $this->options->sizes ?? ($nativeLazy ? 'auto, 100vw' : null);
 	}
 
 	/**
@@ -556,7 +573,7 @@ class Imagex implements JsonSerializable
 				'height' => $height,
 				'media' => $source['media'] ?? null,
 				// A <source> doesn't inherit the <img>'s sizes
-				'sizes' => $this->options->sizes,
+				'sizes' => $this->getDefaultSizes(),
 				...($this->options->sourcesAttributes['shared'] ?? []),
 			],
 			'eager' => [

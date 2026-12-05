@@ -238,23 +238,23 @@ In this example, the main image uses `avif` (smaller) with `webp` as fallback, w
 <picture>
   <!-- Art-directed source: webp is smaller for this illustration -->
   <source
-    width="400" height="171" media="(width >= 800px)" type="image/webp"
+    width="400" height="171" sizes="auto, 100vw" media="(width >= 800px)" type="image/webp"
     srcset="
       /illustration-400x171-crop-51-52-q80-sharpen10.webp 400w,
       /illustration-800x343-crop-51-52-q80-sharpen10.webp 800w">
   <!-- Main image: avif is smaller for this photo, webp is kept as fallback -->
   <source
-    width="400" height="267" type="image/avif"
+    width="400" height="267" sizes="auto, 100vw" type="image/avif"
     srcset="
       /image-400x267-crop-52-65-q65-sharpen25.avif 400w,
       /image-800x533-crop-52-65-q65-sharpen25.avif 800w">
   <source
-    width="400" height="267" type="image/webp"
+    width="400" height="267" sizes="auto, 100vw" type="image/webp"
     srcset="
       /image-400x267-crop-52-65-q80-sharpen10.webp 400w,
       /image-800x533-crop-52-65-q80-sharpen10.webp 800w">
   <img
-    width="400" height="267" decoding="async" loading="lazy"
+    width="400" height="267" decoding="async" loading="lazy" sizes="auto, 100vw"
     src="/image-400x267-crop-52-65-q80-sharpen10.jpg">
 </picture>
 ```

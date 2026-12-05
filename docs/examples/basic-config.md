@@ -39,17 +39,17 @@ $options = [
 ```html
 <picture>
   <source
-    width="400" height="400" type="image/avif"
+    width="400" height="400" sizes="auto, 100vw" type="image/avif"
     srcset="
       https://example.com/image-400x400-crop-52-65-q65-sharpen25.avif 400w,
       https://example.com/image-800x800-crop-52-65-q65-sharpen25.avif 800w">
   <source
-    width="400" height="400" type="image/webp"
+    width="400" height="400" sizes="auto, 100vw" type="image/webp"
     srcset="
       https://example.com/image-400x400-crop-52-65-q80-sharpen10.webp 400w,
       https://example.com/image-800x800-crop-52-65-q80-sharpen10.webp 800w">
   <img
-    width="400" height="400" decoding="async" loading="lazy"
+    width="400" height="400" decoding="async" loading="lazy" sizes="auto, 100vw"
     src="https://example.com/image-400x400-crop-52-65-q80-sharpen10.jpg">
 </picture>
 ```

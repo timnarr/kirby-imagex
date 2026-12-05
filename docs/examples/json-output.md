@@ -140,6 +140,7 @@ $options = [
             "width": 400,
             "height": 171,
             "media": "(width >= 800px)",
+            "sizes": "auto, 100vw",
             "srcset": "https://example.com/image-400x171-crop-52-65-q65-sharpen25.avif 400w, ..."
         },
         {
@@ -147,18 +148,21 @@ $options = [
             "width": 400,
             "height": 171,
             "media": "(width >= 800px)",
+            "sizes": "auto, 100vw",
             "srcset": "https://example.com/image-400x171-crop-52-65-q80-sharpen10.webp 400w, ..."
         },
         {
             "type": "image/avif",
             "width": 400,
             "height": 267,
+            "sizes": "auto, 100vw",
             "srcset": "https://example.com/image-400x267-crop-52-65-q65-sharpen25.avif 400w, ..."
         },
         {
             "type": "image/webp",
             "width": 400,
             "height": 267,
+            "sizes": "auto, 100vw",
             "srcset": "https://example.com/image-400x267-crop-52-65-q80-sharpen10.webp 400w, ..."
         }
     ],
@@ -167,6 +171,7 @@ $options = [
         "width": 400,
         "height": 267,
         "decoding": "async",
+        "sizes": "auto, 100vw",
         "id": "imagex-a1b2c3d4",
         "loading": "lazy",
         "srcset": "..."

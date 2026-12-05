@@ -104,9 +104,9 @@ Pass `ratio` as `x/y`, e.g. `'16/9'`. Every thumb is cropped to it, and `width` 
 
 ```html
 <picture>
-  <source height="400" srcset="/media/…/image-400x400-crop-q65.avif 400w, /media/…/image-800x800-crop-q65.avif 800w, …" type="image/avif" width="400" />
-  <source height="400" srcset="/media/…/image-400x400-crop-q80.webp 400w, …" type="image/webp" width="400" />
-  <img decoding="async" height="400" loading="lazy" src="/media/…/image-400x400-crop.jpg" width="400">
+  <source height="400" sizes="auto, 100vw" srcset="/media/…/image-400x400-crop-q65.avif 400w, /media/…/image-800x800-crop-q65.avif 800w, …" type="image/avif" width="400" />
+  <source height="400" sizes="auto, 100vw" srcset="/media/…/image-400x400-crop-q80.webp 400w, …" type="image/webp" width="400" />
+  <img decoding="async" height="400" loading="lazy" sizes="auto, 100vw" src="/media/…/image-400x400-crop.jpg" width="400">
 </picture>
 ```
 
@@ -140,6 +140,8 @@ For more background, see also this [article on AVIF and WebP quality settings](h
 
 ## Sizes
 `sizes` tells the browser how wide the image is shown, so it can pick the right file from `srcset`. Without it, the browser assumes the full viewport width (`100vw`) and often loads a larger file than needed.
+
+Without a `sizes` option, lazy images get `sizes="auto, 100vw"`: the browser uses the width the image is laid out with, browsers without support `100vw`. `auto` only works with `loading="lazy"`, so eager images, [preload links](#preload-links) and [custom lazy loading](#custom-lazy-loading) don't get it. Pass `sizes` for those.
 
 ```php
 'sizes' => '(width >= 800px) 50vw, 100vw', // half the viewport from 800px, full width below
@@ -228,7 +230,7 @@ In the Panel, editors can set a focus point for each image. Kirby already crops 
 ```
 
 ```html
-<img decoding="async" height="400" loading="lazy" src="/media/…/image-400x400-crop-40-50.jpg" style="object-fit: cover; object-position: 40% 50%;" width="400">
+<img decoding="async" height="400" loading="lazy" sizes="auto, 100vw" src="/media/…/image-400x400-crop-40-50.jpg" style="object-fit: cover; object-position: 40% 50%;" width="400">
 ```
 
 Without a focus point, or with an invalid one, Imagex uses `center`. Your own `style` from `attributes.img` comes after it, so it wins. With a [nonce](#content-security-policy-csp), the styles move from the `style` attribute into a `<style>` element.
@@ -251,9 +253,9 @@ Add HTML attributes to the `picture`, `img` and `sources` elements:
 
 ```html
 <picture class="hero">
-  <source height="300" srcset="/media/…/image-400x300-crop-q65.avif 400w, …" type="image/avif" width="400" />
-  <source height="300" srcset="/media/…/image-400x300-crop-q80.webp 400w, …" type="image/webp" width="400" />
-  <img alt="A mountain lake" class="hero__img is-wide" decoding="async" height="300" loading="lazy" src="/media/…/image-400x300-crop.jpg" width="400">
+  <source height="300" sizes="auto, 100vw" srcset="/media/…/image-400x300-crop-q65.avif 400w, …" type="image/avif" width="400" />
+  <source height="300" sizes="auto, 100vw" srcset="/media/…/image-400x300-crop-q80.webp 400w, …" type="image/webp" width="400" />
+  <img alt="A mountain lake" class="hero__img is-wide" decoding="async" height="300" loading="lazy" sizes="auto, 100vw" src="/media/…/image-400x300-crop.jpg" width="400">
 </picture>
 ```
 
@@ -293,7 +295,7 @@ Usually, let Imagex set these. One reason to override `src`: crawlers only read 
 ```
 
 ```html
-<img decoding="async" height="225" loading="lazy" src="/media/…/image-1200x675-crop.jpg" width="400">
+<img decoding="async" height="225" loading="lazy" sizes="auto, 100vw" src="/media/…/image-1200x675-crop.jpg" width="400">
 ```
 
 If you override `width`, `height`, `src` or `srcset`, keep them in the same ratio, or the layout jumps while the image loads. More in the [overriding attributes example](/docs/examples/overriding-attributes.md), including placeholders for lazy loading.
@@ -395,8 +397,8 @@ If WebP is smaller for this image, the AVIF `<source>` is missing:
 
 ```html
 <picture>
-  <source height="300" srcset="/media/…/image-400x300-crop-q80.webp 400w, …" type="image/webp" width="400" />
-  <img decoding="async" height="300" loading="lazy" src="/media/…/image-400x300-crop.jpg" width="400">
+  <source height="300" sizes="auto, 100vw" srcset="/media/…/image-400x300-crop-q80.webp 400w, …" type="image/webp" width="400" />
+  <img decoding="async" height="300" loading="lazy" sizes="auto, 100vw" src="/media/…/image-400x300-crop.jpg" width="400">
 </picture>
 ```
 
@@ -439,9 +441,9 @@ Some HTML is rendered without a page around it: a route that returns more images
 ```html
 <style>@media (width >= 800px) { #imagex-a3ade03d { aspect-ratio: 21 / 9 !important; } }</style>
 <picture>
-  <source height="171" media="(width >= 800px)" srcset="/media/…/image-400x171-crop-q65.avif 400w, …" type="image/avif" width="400" />
+  <source height="171" media="(width >= 800px)" sizes="auto, 100vw" srcset="/media/…/image-400x171-crop-q65.avif 400w, …" type="image/avif" width="400" />
   <!-- … -->
-  <img decoding="async" height="267" id="imagex-a3ade03d" loading="lazy" src="/media/…/image-400x267-crop.jpg" width="400">
+  <img decoding="async" height="267" id="imagex-a3ade03d" loading="lazy" sizes="auto, 100vw" src="/media/…/image-400x267-crop.jpg" width="400">
 </picture>
 ```
 
@@ -468,7 +470,7 @@ Then use the same nonce in your CSP header, e.g. `style-src 'nonce-<?= $kirby->n
 <body>
   <picture>
     <!-- sources … -->
-    <img decoding="async" height="400" id="imagex-23849647" loading="lazy" src="…" width="400">
+    <img decoding="async" height="400" id="imagex-23849647" loading="lazy" sizes="auto, 100vw" src="…" width="400">
   </picture>
 </body>
 ```
@@ -486,7 +488,7 @@ Every `<style>` element gets the nonce. A `style` attribute can't carry one, so 
 
 ```html
 <picture>
-  <img decoding="async" height="225" loading="lazy" src="/media/…/icon.svg" width="400">
+  <img decoding="async" height="225" loading="lazy" sizes="auto, 100vw" src="/media/…/icon.svg" width="400">
 </picture>
 ```
 
@@ -521,14 +523,15 @@ For headless setups, APIs or rendering in JavaScript, the `imagex-picture-json` 
 {
   "picture": {},
   "sources": [
-    { "type": "image/avif", "width": 400, "height": 225, "srcset": "/media/…/image-400x225-crop-q65.avif 400w, …" },
-    { "type": "image/webp", "width": 400, "height": 225, "srcset": "/media/…/image-400x225-crop-q80.webp 400w, …" }
+    { "type": "image/avif", "width": 400, "height": 225, "sizes": "auto, 100vw", "srcset": "/media/…/image-400x225-crop-q65.avif 400w, …" },
+    { "type": "image/webp", "width": 400, "height": 225, "sizes": "auto, 100vw", "srcset": "/media/…/image-400x225-crop-q80.webp 400w, …" }
   ],
   "img": {
     "src": "/media/…/image-400x225-crop.jpg",
     "width": 400,
     "height": 225,
     "decoding": "async",
+    "sizes": "auto, 100vw",
     "loading": "lazy",
     "alt": "A mountain lake"
   },

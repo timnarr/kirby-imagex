@@ -52,27 +52,27 @@ $options = [
 ```html
 <picture>
   <source
-    width="400" height="171" media="(width >= 800px)" type="image/avif"
+    width="400" height="171" sizes="auto, 100vw" media="(width >= 800px)" type="image/avif"
     srcset="
       https://example.com/image-400x171-crop-52-65-q65-sharpen25.avif 400w,
       https://example.com/image-800x343-crop-52-65-q65-sharpen25.avif 800w">
   <source
-    width="400" height="171" media="(width >= 800px)" type="image/webp"
+    width="400" height="171" sizes="auto, 100vw" media="(width >= 800px)" type="image/webp"
     srcset="
       https://example.com/image-400x171-crop-52-65-q80-sharpen10.webp 400w,
       https://example.com/image-800x343-crop-52-65-q80-sharpen10.webp 800w">
   <source
-    width="400" height="267" type="image/avif"
+    width="400" height="267" sizes="auto, 100vw" type="image/avif"
     srcset="
       https://example.com/image-400x267-crop-52-65-q65-sharpen25.avif 400w,
       https://example.com/image-800x533-crop-52-65-q65-sharpen25.avif 800w">
   <source
-    width="400" height="267" type="image/webp"
+    width="400" height="267" sizes="auto, 100vw" type="image/webp"
     srcset="
       https://example.com/image-400x267-crop-52-65-q80-sharpen10.webp 400w,
       https://example.com/image-800x533-crop-52-65-q80-sharpen10.webp 800w">
   <img
-    width="400" height="267" decoding="async" loading="lazy"
+    width="400" height="267" decoding="async" loading="lazy" sizes="auto, 100vw"
     src="https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg"
     srcset="
       https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg 400w,
@@ -113,27 +113,27 @@ $options = [
 ```html
 <picture>
   <source
-    width="400" height="171" media="(width >= 800px)" type="image/avif"
+    width="400" height="171" sizes="auto, 100vw" media="(width >= 800px)" type="image/avif"
     srcset="
       https://example.com/different-image-400x171-crop-52-65-q65-sharpen25.avif 400w,
       https://example.com/different-image-800x343-crop-52-65-q65-sharpen25.avif 800w">
   <source
-    width="400" height="171" media="(width >= 800px)" type="image/webp"
+    width="400" height="171" sizes="auto, 100vw" media="(width >= 800px)" type="image/webp"
     srcset="
       https://example.com/different-image-400x171-crop-52-65-q80-sharpen10.webp 400w,
       https://example.com/different-image-800x343-crop-52-65-q80-sharpen10.webp 800w">
   <source
-    width="400" height="267" type="image/avif"
+    width="400" height="267" sizes="auto, 100vw" type="image/avif"
     srcset="
       https://example.com/image-400x267-crop-52-65-q65-sharpen25.avif 400w,
       https://example.com/image-800x533-crop-52-65-q65-sharpen25.avif 800w">
   <source
-    width="400" height="267" type="image/webp"
+    width="400" height="267" sizes="auto, 100vw" type="image/webp"
     srcset="
       https://example.com/image-400x267-crop-52-65-q80-sharpen10.webp 400w,
       https://example.com/image-800x533-crop-52-65-q80-sharpen10.webp 800w">
   <img
-    width="400" height="267" decoding="async" loading="lazy"
+    width="400" height="267" decoding="async" loading="lazy" sizes="auto, 100vw"
     src="https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg"
     srcset="
       https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg 400w,
@@ -217,7 +217,7 @@ $options = [
   <!-- sources omitted for brevity, see examples above -->
   <img
     id="imagex-a1b2c3d4"
-    width="400" height="533" decoding="async" loading="lazy"
+    width="400" height="533" decoding="async" loading="lazy" sizes="auto, 100vw"
     style="object-fit: cover; object-position: 40% 50%;"
     src="https://example.com/image-400x533-crop-40-50-q80-sharpen10.jpg"
     srcset="

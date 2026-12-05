@@ -741,11 +741,30 @@ class ImagexTest extends ImagexTestCase
 		$this->assertSame('100vw', $links[0]['imagesizes']);
 	}
 
-	public function testWithoutSizesOptionNoSizesIsSet()
+	public function testWithoutSizesOptionLazyImagesGetAutoSizes()
 	{
-		$imagex = $this->imagex();
+		$imagex = $this->imagex(['loading' => 'lazy']);
 
-		$this->assertNull($imagex->getImgAttributes()['sizes']);
+		$this->assertSame('auto, 100vw', $imagex->getImgAttributes()['sizes']);
+		$this->assertSame(array_fill(0, 2, 'auto, 100vw'), array_column($imagex->getPictureSources(), 'sizes'));
+	}
+
+	public function testWithoutSizesOptionEagerImagesGetNoSizes()
+	{
+		foreach ([['loading' => 'eager'], ['preload' => true]] as $options) {
+			$imagex = $this->imagex($options);
+
+			$this->assertNull($imagex->getImgAttributes()['sizes'] ?? null);
+			$this->assertSame([], array_filter(array_column($imagex->getPictureSources(), 'sizes')));
+			$this->assertSame([], array_filter(array_column($imagex->getPreloadLinks(), 'imagesizes')));
+		}
+	}
+
+	public function testWithoutSizesOptionCustomLazyLoadingGetsNoAutoSizes()
+	{
+		$imagex = $this->imagex(['loading' => 'lazy', 'customLazyLoading' => true]);
+
+		$this->assertNull($imagex->getImgAttributes()['sizes'] ?? null);
 		$this->assertSame([], array_filter(array_column($imagex->getPictureSources(), 'sizes')));
 	}
 

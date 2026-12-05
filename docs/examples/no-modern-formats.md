@@ -33,12 +33,12 @@ $options = [
 ```html
 <picture>
   <source
-    width="400" height="267" type="image/jpeg"
+    width="400" height="267" sizes="auto, 100vw" type="image/jpeg"
     srcset="
       https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg 400w,
       https://example.com/image-800x533-crop-52-65-q80-sharpen10.jpg 800w">
   <img
-    width="400" height="267" decoding="async" loading="lazy"
+    width="400" height="267" decoding="async" loading="lazy" sizes="auto, 100vw"
     src="https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg">
 </picture>
 ```
@@ -75,17 +75,17 @@ $options = [
 ```html
 <picture>
   <source
-    width="400" height="171" media="(width >= 800px)" type="image/png"
+    width="400" height="171" sizes="auto, 100vw" media="(width >= 800px)" type="image/png"
     srcset="
       https://example.com/different-image-400x171-crop-51-52-q80-sharpen10.png 400w,
       https://example.com/different-image-800x343-crop-51-52-q80-sharpen10.png 800w">
   <source
-    width="400" height="267" type="image/jpeg"
+    width="400" height="267" sizes="auto, 100vw" type="image/jpeg"
     srcset="
       https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg 400w,
       https://example.com/image-800x533-crop-52-65-q80-sharpen10.jpg 800w">
   <img
-    width="400" height="267" decoding="async" loading="lazy"
+    width="400" height="267" decoding="async" loading="lazy" sizes="auto, 100vw"
     src="https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg">
 </picture>
 ```
