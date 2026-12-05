@@ -74,10 +74,7 @@ $options = [
       https://example.com/image-800x533-crop-52-65-q80-sharpen10.webp 800w">
     <img
       width="400" height="267" class="my-img-component lazyload" data-sizes="auto" decoding="async"
-      data-src="https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg"
-      data-srcset="
-        https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg 400w,
-        https://example.com/image-800x533-crop-52-65-q80-sharpen10.jpg 800w">
+      data-src="https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg">
 </picture>
 ```
 
@@ -98,10 +95,7 @@ If we now use the same image and config and switch this image to eager (`'loadin
     <!-- fetchpriority="high" is only added with 'preload' => true, for your LCP image -->
     <img
       width="400" height="267" class="my-img-component my-img-component--eager" sizes="400px" decoding="async"
-      src="https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg"
-      srcset="
-        https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg 400w,
-        https://example.com/image-800x533-crop-52-65-q80-sharpen10.jpg 800w">
+      src="https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg">
 </picture>
 ```
 
@@ -175,9 +169,6 @@ $options = [
       https://example.com/image-800x533-crop-52-65-q80-sharpen10.webp 800w">
   <img
     width="400" height="267" class="my-img-component lazyload" data-sizes="auto" decoding="async"
-    data-src="https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg"
-    data-srcset="
-      https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg 400w,
-      https://example.com/image-800x533-crop-52-65-q80-sharpen10.jpg 800w">
+    data-src="https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg">
 </picture>
 ```

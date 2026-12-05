@@ -287,10 +287,18 @@ class OptionsTest extends ImagexTestCase
 
 	public function testEmptyFormatsOptionRendersOnlyTheImg()
 	{
-		$imagex = $this->imagex(['formats' => []]);
+		$imagex = $this->imagex(['formats' => [], 'srcsetInImg' => true]);
 
 		$this->assertSame([], $imagex->getPictureSources());
 		$this->assertStringContainsString('800w', $imagex->getImgAttributes()['srcset']);
+	}
+
+	public function testImgHasNoSrcsetByDefault()
+	{
+		$img = $this->imagex()->getImgAttributes();
+
+		$this->assertNull($img['srcset'] ?? null);
+		$this->assertStringContainsString('image-400x225', $img['src']);
 	}
 
 	public function testNullFormatsOptionUsesGlobalFormats()

@@ -75,7 +75,7 @@ class ImagexTest extends ImagexTestCase
 	public function testEagerImgKeepsSrcWithCustomLazyloading()
 	{
 		$this->app(['timnarr.imagex.customLazyLoading' => true]);
-		$attributes = $this->imagex(['loading' => 'eager'])->getImgAttributes();
+		$attributes = $this->imagex(['loading' => 'eager', 'srcsetInImg' => true])->getImgAttributes();
 
 		$this->assertStringContainsString('image-400x225', $attributes['src']);
 		$this->assertStringContainsString('800w', $attributes['srcset']);
@@ -97,7 +97,7 @@ class ImagexTest extends ImagexTestCase
 	public function testLazyImgMovesSrcToDataSrcWithCustomLazyloading()
 	{
 		$this->app(['timnarr.imagex.customLazyLoading' => true]);
-		$attributes = $this->imagex()->getImgAttributes();
+		$attributes = $this->imagex(['srcsetInImg' => true])->getImgAttributes();
 
 		$this->assertNull($attributes['src']);
 		$this->assertNull($attributes['srcset']);
@@ -118,7 +118,7 @@ class ImagexTest extends ImagexTestCase
 
 	public function testNativeLazyImgHasSrcAndSrcset()
 	{
-		$attributes = $this->imagex()->getImgAttributes();
+		$attributes = $this->imagex(['srcsetInImg' => true])->getImgAttributes();
 
 		$this->assertSame('lazy', $attributes['loading']);
 		$this->assertStringContainsString('image-400x225', $attributes['src']);
@@ -136,7 +136,7 @@ class ImagexTest extends ImagexTestCase
 	{
 		$this->app(['timnarr.imagex.relativeUrls' => true], 'https://example.com/blog');
 
-		$attributes = $this->imagex()->getImgAttributes();
+		$attributes = $this->imagex(['srcsetInImg' => true])->getImgAttributes();
 
 		$this->assertStringStartsWith('/blog/media/', $attributes['src']);
 		$this->assertStringNotContainsString('https://', $attributes['srcset']);
@@ -148,7 +148,7 @@ class ImagexTest extends ImagexTestCase
 		// preset overwrote the base preset used by the <img>
 		$this->webpUploadWithQualityPreset();
 
-		$imagex = $this->imagex(['image' => $this->image('image.webp')]);
+		$imagex = $this->imagex(['image' => $this->image('image.webp'), 'srcsetInImg' => true]);
 		$img = $imagex->getImgAttributes();
 		$webpSource = A::first(array_filter($imagex->getPictureSources(), fn (array $source) => $source['type'] === 'image/webp'));
 
@@ -165,7 +165,7 @@ class ImagexTest extends ImagexTestCase
 			'default-avif' => ['400w' => ['width' => 400, 'format' => 'avif']],
 		]]]);
 
-		$attributes = $this->imagex()->getImgAttributes();
+		$attributes = $this->imagex(['srcsetInImg' => true])->getImgAttributes();
 
 		$this->assertSame(400, $attributes['width']);
 		$this->assertSame(225, $attributes['height']);
@@ -182,7 +182,7 @@ class ImagexTest extends ImagexTestCase
 			],
 		]]]);
 
-		$srcset = $this->imagex(['formats' => []])->getImgAttributes()['srcset'];
+		$srcset = $this->imagex(['formats' => [], 'srcsetInImg' => true])->getImgAttributes()['srcset'];
 
 		// true anchors the crop at the focus point
 		$this->assertStringContainsString('image-400x225-crop-20-30.jpg 400w', $srcset);

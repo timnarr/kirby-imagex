@@ -89,11 +89,11 @@ Output, with shortened URLs:
 <picture>
   <source height="225" sizes="(width >= 1200px) 1200px, 100vw" srcset="/media/…/image-400x225-crop-q65.avif 400w, /media/…/image-800x450-crop-q65.avif 800w, /media/…/image-1200x675-crop-q65.avif 1200w" type="image/avif" width="400" />
   <source height="225" sizes="(width >= 1200px) 1200px, 100vw" srcset="/media/…/image-400x225-crop-q80.webp 400w, …" type="image/webp" width="400" />
-  <img alt="A mountain lake" decoding="async" height="225" loading="lazy" sizes="(width >= 1200px) 1200px, 100vw" src="/media/…/image-400x225-crop.jpg" srcset="/media/…/image-400x225-crop.jpg 400w, …" width="400">
+  <img alt="A mountain lake" decoding="async" height="225" loading="lazy" sizes="(width >= 1200px) 1200px, 100vw" src="/media/…/image-400x225-crop.jpg" width="400">
 </picture>
 ```
 
-The browser picks AVIF if it supports it, otherwise WebP, otherwise the original format of the `<img>`, e.g. JPEG. From that format it loads the width that fits `sizes`. That's it: only `image` is required, everything else has [defaults](#snippet-options). To add a `<figure>` or a caption, wrap the snippet in your own markup.
+The browser picks AVIF if it supports it, otherwise WebP, and from that format the width that fits `sizes`. The `<img>` only has a `src` with the smallest width, e.g. a JPEG, for browsers without WebP support (see [`srcsetInImg`](#global-options)). That's it: only `image` is required, everything else has [defaults](#snippet-options). To add a `<figure>` or a caption, wrap the snippet in your own markup.
 
 ## Ratios and Srcset Presets
 Pass `ratio` as `x/y`, e.g. `'16/9'`. Every thumb is cropped to it, and `width` and `height` follow:
@@ -106,7 +106,7 @@ Pass `ratio` as `x/y`, e.g. `'16/9'`. Every thumb is cropped to it, and `width` 
 <picture>
   <source height="400" srcset="/media/…/image-400x400-crop-q65.avif 400w, /media/…/image-800x800-crop-q65.avif 800w, …" type="image/avif" width="400" />
   <source height="400" srcset="/media/…/image-400x400-crop-q80.webp 400w, …" type="image/webp" width="400" />
-  <img decoding="async" height="400" loading="lazy" src="/media/…/image-400x400-crop.jpg" srcset="/media/…/image-400x400-crop.jpg 400w, …" width="400">
+  <img decoding="async" height="400" loading="lazy" src="/media/…/image-400x400-crop.jpg" width="400">
 </picture>
 ```
 
@@ -173,7 +173,7 @@ From 800px, the browser loads `$wideImage` in 21/9, below it `$image` in 3/2:
     <source height="171" media="(width >= 800px)" sizes="100vw" srcset="/media/…/landscape-400x171-crop-q80.webp 400w, …" type="image/webp" width="400" />
     <source height="267" sizes="100vw" srcset="/media/…/image-400x267-crop-q65.avif 400w, …" type="image/avif" width="400" />
     <source height="267" sizes="100vw" srcset="/media/…/image-400x267-crop-q80.webp 400w, …" type="image/webp" width="400" />
-    <img decoding="async" height="267" id="imagex-8abf4ca4" loading="lazy" sizes="100vw" src="/media/…/image-400x267-crop.jpg" srcset="/media/…/image-400x267-crop.jpg 400w, …" width="400">
+    <img decoding="async" height="267" id="imagex-8abf4ca4" loading="lazy" sizes="100vw" src="/media/…/image-400x267-crop.jpg" width="400">
   </picture>
 </body>
 ```
@@ -228,7 +228,7 @@ In the Panel, editors can set a focus point for each image. Kirby already crops 
 ```
 
 ```html
-<img decoding="async" height="400" loading="lazy" src="/media/…/image-400x400-crop-40-50.jpg" srcset="…" style="object-fit: cover; object-position: 40% 50%;" width="400">
+<img decoding="async" height="400" loading="lazy" src="/media/…/image-400x400-crop-40-50.jpg" style="object-fit: cover; object-position: 40% 50%;" width="400">
 ```
 
 Without a focus point, or with an invalid one, Imagex uses `center`. Your own `style` from `attributes.img` comes after it, so it wins. With a [nonce](#content-security-policy-csp), the styles move from the `style` attribute into a `<style>` element.
@@ -253,7 +253,7 @@ Add HTML attributes to the `picture`, `img` and `sources` elements:
 <picture class="hero">
   <source height="300" srcset="/media/…/image-400x300-crop-q65.avif 400w, …" type="image/avif" width="400" />
   <source height="300" srcset="/media/…/image-400x300-crop-q80.webp 400w, …" type="image/webp" width="400" />
-  <img alt="A mountain lake" class="hero__img is-wide" decoding="async" height="300" loading="lazy" src="/media/…/image-400x300-crop.jpg" srcset="/media/…/image-400x300-crop.jpg 400w, …" width="400">
+  <img alt="A mountain lake" class="hero__img is-wide" decoding="async" height="300" loading="lazy" src="/media/…/image-400x300-crop.jpg" width="400">
 </picture>
 ```
 
@@ -293,7 +293,7 @@ Usually, let Imagex set these. One reason to override `src`: crawlers only read 
 ```
 
 ```html
-<img decoding="async" height="225" loading="lazy" src="/media/…/image-1200x675-crop.jpg" srcset="/media/…/image-400x225-crop.jpg 400w, …" width="400">
+<img decoding="async" height="225" loading="lazy" src="/media/…/image-1200x675-crop.jpg" width="400">
 ```
 
 If you override `width`, `height`, `src` or `srcset`, keep them in the same ratio, or the layout jumps while the image loads. More in the [overriding attributes example](/docs/examples/overriding-attributes.md), including placeholders for lazy loading.
@@ -306,7 +306,7 @@ Images are lazy loaded by default: the browser only fetches them when they get c
 ```
 
 ```html
-<img decoding="async" height="300" src="/media/…/image-400x300-crop.jpg" srcset="…" width="400">
+<img decoding="async" height="300" src="/media/…/image-400x300-crop.jpg" width="400">
 ```
 
 Compared to a lazy image, `loading="lazy"` is gone. Base the choice on your layout, e.g. a toggle field in the Panel or the position of the block:
@@ -335,7 +335,7 @@ To use a JavaScript library like lazysizes instead of the browser's lazy loading
 <picture>
   <source data-srcset="/media/…/image-400x300-crop-q65.avif 400w, …" height="300" type="image/avif" width="400" />
   <source data-srcset="/media/…/image-400x300-crop-q80.webp 400w, …" height="300" type="image/webp" width="400" />
-  <img class="lazyload" data-sizes="auto" data-src="/media/…/image-400x300-crop.jpg" data-srcset="/media/…/image-400x300-crop.jpg 400w, …" decoding="async" height="300" width="400">
+  <img class="lazyload" data-sizes="auto" data-src="/media/…/image-400x300-crop.jpg" decoding="async" height="300" width="400">
 </picture>
 ```
 
@@ -376,7 +376,7 @@ There's one link per source and only one format, so the browser doesn't download
 - **Only the first format.** In `<picture>`, AVIF and WebP each have their own `<source>`, and the browser uses the first one it supports. Preload links don't work that way: a browser that supports both would download both. So Imagex only preloads the first format in `formats`, usually AVIF. With `compareFormats`, it's the first format that isn't skipped. Browsers without support for that format ignore the link and load the image as usual, just without the head start.
 - **Mutually exclusive media.** `<picture>` uses the first matching `<source>`, but every preload link with a matching `media` is fetched. So Imagex extends the `media` of each `artDirection` entry to exclude all earlier ones, and the main image only matches when no entry does. Earlier conditions are negated in range syntax where possible (`(width >= 800px)` or `(min-width: 800px)` → `(width < 800px)`), otherwise with `not (…)`.
 - **`imagesizes` is the `<source>`'s `sizes`**: the [`sizes` option](#sizes), or a `sizes` in `attributes.sources` or an `artDirection` entry's `attributes`. Without it, it's `100vw`.
-- **No `href`.** Browsers without `imagesrcset` support skip the link instead of fetching an image that might not be used. Only images without any `srcset` get an `href`: files Kirby can't resize, e.g. SVGs, or no formats combined with `srcsetInImg: false`.
+- **No `href`.** Browsers without `imagesrcset` support skip the link instead of fetching an image that might not be used. Only images without any `srcset` get an `href`: files Kirby can't resize, e.g. SVGs, or no formats without `srcsetInImg`.
 - **`crossorigin` and `referrerpolicy` come from the `<img>`**, e.g. from `attributes.img`. The browser only reuses a preloaded file if the request matches, otherwise it downloads the image twice.
 - `fetchpriority="high"` is set on every link and on the `<img>`.
 
@@ -396,7 +396,7 @@ If WebP is smaller for this image, the AVIF `<source>` is missing:
 ```html
 <picture>
   <source height="300" srcset="/media/…/image-400x300-crop-q80.webp 400w, …" type="image/webp" width="400" />
-  <img decoding="async" height="300" loading="lazy" src="/media/…/image-400x300-crop.jpg" srcset="…" width="400">
+  <img decoding="async" height="300" loading="lazy" src="/media/…/image-400x300-crop.jpg" width="400">
 </picture>
 ```
 
@@ -441,7 +441,7 @@ Some HTML is rendered without a page around it: a route that returns more images
 <picture>
   <source height="171" media="(width >= 800px)" srcset="/media/…/image-400x171-crop-q65.avif 400w, …" type="image/avif" width="400" />
   <!-- … -->
-  <img decoding="async" height="267" id="imagex-a3ade03d" loading="lazy" src="/media/…/image-400x267-crop.jpg" srcset="…" width="400">
+  <img decoding="async" height="267" id="imagex-a3ade03d" loading="lazy" src="/media/…/image-400x267-crop.jpg" width="400">
 </picture>
 ```
 
@@ -468,7 +468,7 @@ Then use the same nonce in your CSP header, e.g. `style-src 'nonce-<?= $kirby->n
 <body>
   <picture>
     <!-- sources … -->
-    <img decoding="async" height="400" id="imagex-23849647" loading="lazy" src="…" srcset="…" width="400">
+    <img decoding="async" height="400" id="imagex-23849647" loading="lazy" src="…" width="400">
   </picture>
 </body>
 ```
@@ -497,10 +497,12 @@ There's no `<source>`, no `srcset` and no `compareFormats`, since every size and
 ```php
 <?php snippet('imagex-picture', [
   'image' => $image,
-  // WebP only (needs the `im` driver to stay animated), or [] to keep the GIF
+  // WebP only (needs the `im` driver to stay animated)
   'formats' => $image->extension() === 'gif' ? ['webp'] : null,
 ]) ?>
 ```
+
+To keep the GIF, pass `'formats' => []` together with `'srcsetInImg' => true`. Without a `<source>`, the `<img>` otherwise only gets the smallest width.
 
 ## Headless and PHP Usage
 
@@ -528,7 +530,6 @@ For headless setups, APIs or rendering in JavaScript, the `imagex-picture-json` 
     "height": 225,
     "decoding": "async",
     "loading": "lazy",
-    "srcset": "/media/…/image-400x225-crop.jpg 400w, …",
     "alt": "A mountain lake"
   },
   "artDirectionStyles": "",
@@ -569,7 +570,7 @@ return [
     'formats' => ['avif', 'webp'],
     'nonce' => null,
     'relativeUrls' => false,
-    'srcsetInImg' => true,
+    'srcsetInImg' => false,
   ],
 ];
 ```
@@ -584,7 +585,7 @@ Every option except `cache` can be overridden per image with the [snippet option
 | `formats` | `['avif', 'webp']` | The modern formats, from most to least modern: `<picture>` uses the first one the browser supports. Each needs a [format preset](#ratios-and-srcset-presets). Use `'original'` for a `<source>` in the image's own format, with the base preset, e.g. `['avif', 'webp', 'original']`, or `['original']` for art direction without modern formats. Don't add the original format by name, like `'jpeg'`, since it differs per upload. |
 | `nonce` | `null` | CSP nonce for the `<style>` elements: a string, `true` for Kirby's nonce, or `false`/`null` for none. See [CSP](#content-security-policy-csp). |
 | `relativeUrls` | `false` | Outputs root-relative URLs (`/media/…`). Only the origin is removed, so subfolder installs and multi-language sites keep working. |
-| `srcsetInImg` | `true` | With `false`, the `<img>` only gets a `src` with the smallest width of the preset, no `srcset`. |
+| `srcsetInImg` | `false` | With `true`, the `<img>` also gets a `srcset` from the base preset. Without it, the `<img>` only has a `src` with the smallest width: every browser that supports WebP uses a `<source>` instead. Set it to `true` if there's no `<source>` in a format every browser supports, e.g. with `formats` `[]` or only `['avif']`. |
 
 ### Snippet Options
 The options of the `imagex-picture` and `imagex-picture-json` snippets, [`$file->imagex()`](#imagexarray-options--) and the `Imagex` class. Only `image` is required.

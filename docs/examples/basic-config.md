@@ -16,7 +16,7 @@ return [
     'cache' => true,
     'customLazyLoading' => false,
     'formats' => ['avif', 'webp'],
-    'srcsetInImg' => true,
+    'srcsetInImg' => false,
     'relativeUrls' => false,
   ],
 ];
@@ -50,10 +50,7 @@ $options = [
       https://example.com/image-800x800-crop-52-65-q80-sharpen10.webp 800w">
   <img
     width="400" height="400" decoding="async" loading="lazy"
-    src="https://example.com/image-400x400-crop-52-65-q80-sharpen10.jpg"
-    srcset="
-      https://example.com/image-400x400-crop-52-65-q80-sharpen10.jpg 400w,
-      https://example.com/image-800x800-crop-52-65-q80-sharpen10.jpg 800w">
+    src="https://example.com/image-400x400-crop-52-65-q80-sharpen10.jpg">
 </picture>
 ```
 
@@ -106,10 +103,7 @@ $options = [
     style="object-fit: cover; object-position: 52% 65%;"
     width="400" height="225" decoding="async" loading="lazy"
     alt="A cat sits in the sun in front of yellow flowers."
-    src="https://example.com/image-400x225-crop-52-65-q80-sharpen10.jpg"
-    srcset="
-      https://example.com/image-400x225-crop-52-65-q80-sharpen10.jpg 400w,
-      https://example.com/image-800x450-crop-52-65-q80-sharpen10.jpg 800w">
+    src="https://example.com/image-400x225-crop-52-65-q80-sharpen10.jpg">
 </picture>
 ```
 
@@ -163,9 +157,6 @@ $options = [
     style="object-fit: cover; object-position: 52% 65%;"
     width="400" height="225" decoding="async" loading="lazy"
     alt="A cat sits in the sun in front of yellow flowers."
-    src="https://example.com/image-400x225-crop-52-65-q80-sharpen10.jpg"
-    srcset="
-      https://example.com/image-400x225-crop-52-65-q80-sharpen10.jpg 400w,
-      https://example.com/image-800x450-crop-52-65-q80-sharpen10.jpg 800w">
+    src="https://example.com/image-400x225-crop-52-65-q80-sharpen10.jpg">
 </picture>
 ```

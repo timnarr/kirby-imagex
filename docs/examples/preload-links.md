@@ -92,10 +92,7 @@ $options = [
     <img
       id="imagex-a1b2c3d4" width="400" height="267" alt="…" sizes="100vw"
       decoding="async" fetchpriority="high"
-      src="https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg"
-      srcset="
-        https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg 400w,
-        https://example.com/image-800x533-crop-52-65-q80-sharpen10.jpg 800w">
+      src="https://example.com/image-400x267-crop-52-65-q80-sharpen10.jpg">
   </picture>
 ```
 

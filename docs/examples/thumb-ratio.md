@@ -51,7 +51,7 @@ $options = [
 
 ### Result
 
-The `src` attribute points to a `1200×675` crop (16:9), while the `srcset` and `<source>` elements deliver optimised sizes in modern formats. No manual height calculation needed.
+The `src` attribute points to a `1200×675` crop (16:9), while the `<source>` elements deliver optimised sizes in modern formats. No manual height calculation needed.
 
 ---
 

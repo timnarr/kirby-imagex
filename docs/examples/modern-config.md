@@ -68,7 +68,7 @@ return [
 ```
 
 ## Example 2. Modern Config without `srcsetInImg`
-`webp` is pretty [well supported](https://caniuse.com/?search=webp) and if you don't need to support older browsers or be just fine with a minimal `jpeg` fallback you can set `srcsetInImg` to `false` to skip the `srcset` attribute in `<img>` and output less HTML. This can save you some KB - imagine you have 8 or more widths in your srcset preset and like 10 images on a page which are using this preset. This can sum up to some KB. This will get you just a really small performance benefit, especially with gzip compression active you will not notice it this much, but you know... more such adjustments and saving some KB here and there will do it.
+This is the default since `0.6`. `webp` is [well supported](https://caniuse.com/?search=webp), so every browser uses a `<source>`, and the `<img>` only needs a `src` as a minimal fallback. Without its `srcset`, every image outputs less HTML: with 8 widths in your preset and 10 images on a page, this adds up to a few KB, before compression.
 
 
 ### Global Plugin Config

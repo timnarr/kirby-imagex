@@ -141,7 +141,7 @@ class ImagexPreloadTest extends ImagexTestCase
 	public function testPreloadLinkFallsBackToImgWithoutFormats()
 	{
 		// Nested: Kirby merges a flat 'timnarr.imagex.formats' => [] with the plugin default
-		$this->app(['timnarr.imagex' => ['formats' => []]]);
+		$this->app(['timnarr.imagex' => ['formats' => [], 'srcsetInImg' => true]]);
 		$links = $this->imagex([
 			'loading' => 'eager',
 			'preload' => true,

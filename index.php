@@ -10,7 +10,7 @@ Kirby::plugin('timnarr/imagex', [
 		'compareFormatsWeights' => 'mobile',
 		'customLazyLoading' => false,
 		'formats' => ['avif', 'webp'],
-		'srcsetInImg' => true,
+		'srcsetInImg' => false,
 		'nonce' => null,
 		'relativeUrls' => false,
 	],
