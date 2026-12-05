@@ -113,9 +113,8 @@ Pass `ratio` as `x/y`, e.g. `'16/9'`. Every thumb is cropped to it, and `width` 
 Without `ratio`, the image keeps its own ratio (`'intrinsic'`). The same preset works for every ratio, since it only contains widths.
 
 **Good to know**
-- Kirby's short forms work as presets: `[400, 800, 1200]`.
 - You don't need `crop` in your presets: Imagex always crops, or the ratio would be lost. Kirby crops around the image's [focus point](#focus-point). A position like `'top left'` in the preset is kept and wins over the focus point.
-- Each format in [`formats`](#global-options) needs its own preset, named after the base preset: `my-srcset` → `my-srcset-avif`, `my-srcset-webp`. There you set the quality per format.
+- With your own preset name, the format presets follow it: `'preset' => 'my-srcset'` needs `my-srcset-avif` and `my-srcset-webp`, one for each entry in [`formats`](#global-options).
 
 **Which quality?** AVIF and WebP need different values than JPEG to look the same. Rule of thumb: **AVIF = JPEG − 15** and **WebP = JPEG + 5**. From JPEG 80 upwards, use the same value for WebP as for JPEG.
 
