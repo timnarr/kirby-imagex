@@ -72,16 +72,13 @@ $options = [
   'preset' => 'imagex-demo',
   'ratio' => '16/9',
   'sizes' => '(width >= 800px) 400px, 100vw', // for the <img> and every <source>
+  'focusPoint' => true, // object-fit: cover and the image's focus point as object-position
   'attributes' => [
     'img' => [
       'alt' => $image->toFile()->alt(),
       'class' => [
         'my-image',
         $conditionalClass ? 'my-image--variant' : null // let's assume $conditionalClass is `true`
-      ],
-      'style' => [
-        'object-fit: cover;',
-        'object-position: ' . $image->toFile()->focus() . ';'
       ]
     ]
   ]
@@ -131,14 +128,11 @@ $options = [
   'preset' => 'imagex-demo',
   'ratio' => '16/9',
   'sizes' => '(width >= 800px) 400px, 100vw', // for the <img> and every <source>
+  'focusPoint' => true, // object-fit: cover and the image's focus point as object-position
   'attributes' => [
     'img' => [
       'alt' => $image->toFile()->alt(),
-      'class' => ['my-image'],
-      'style' => [
-        'object-fit: cover;',
-        'object-position: ' . $image->toFile()->focus() . ';'
-      ]
+      'class' => ['my-image']
     ],
     'picture' => [
       'class' => ['my-picture'],

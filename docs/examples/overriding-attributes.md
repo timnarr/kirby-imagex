@@ -24,7 +24,7 @@ $options = [
       'lazy' => [
         'data-src' => null,                    // Remove attribute
         'src' => 'custom-placeholder.jpg',     // Override src
-        'loading' => 'custom-lazy',            // Override loading behavior
+        'loading' => 'eager',                  // Override loading behavior
       ],
     ],
   ],

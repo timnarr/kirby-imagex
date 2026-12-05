@@ -523,7 +523,7 @@ The attribute getters return arrays ready for Kirby's `attr()`, keyed by attribu
 Everything else is internal and may change in any release. That includes the helper functions in the `TimNarr\Imagex` namespace (e.g. `getAspectRatio()`, `mergeHTMLAttributes()`) and `Imagex::fromSnippetData()`. They are marked `@internal`.
 
 ## Cache
-When `compareFormats` is enabled, the result of the weighted format size comparison is cached per image. The cache key includes the image ID, its last-modified timestamp, the ratio, the srcset preset, and the active formats — so a new entry is used automatically whenever the image is replaced or updated.
+When `compareFormats` is enabled, the result of the weighted format size comparison is cached per image. The cache key includes the image ID, its last-modified timestamp, the ratio, the srcset presets, the active formats, the weights and the Imagex version — so a new entry is used automatically whenever the image is replaced or updated, or any of these settings change.
 
 Cache entries don't expire. Stale entries (e.g. for replaced or deleted images) stay on disk until the cache is flushed, e.g. by deleting `site/cache/<host>/timnarr/imagex` or calling `kirby()->cache('timnarr.imagex')->flush()`.
 
@@ -568,7 +568,7 @@ How Imagex builds the links:
 
 - **One format per source.** `<picture>` uses the first `<source>` with a supported format, but a browser fetches *every* preload link whose `type` it supports. So Imagex only preloads the format a browser supporting your most modern format would use — with `compareFormats`, the smallest one. Browsers without support for it simply skip the link.
 - **Mutually exclusive media.** `<picture>` uses the first matching `<source>`, but every preload link with a matching `media` is fetched. Imagex therefore extends each art-directed source's `media` so it excludes all earlier ones, and the default source only matches when no art-directed source does. Earlier conditions are negated in [range syntax](https://www.w3.org/TR/mediaqueries-4/#mq-range-context) where possible (`(width >= 800px)` or `(min-width: 800px)` → `(width < 800px)`), otherwise with `not (…)`. This requires media *conditions* like `(width >= 800px)` — media types (`screen and …`) and comma-separated lists throw an error when `preload` is enabled.
-- **`imagesizes` is the `<source>`'s `sizes`.** A `<source>` doesn't inherit the `<img>`'s `sizes`, so set `sizes` via `attributes.sources` (or per `artDirection` entry). Otherwise both the `<picture>` and the preload link fall back to `100vw`.
+- **`imagesizes` is the `<source>`'s `sizes`.** Set it with the [`sizes` option](#snippet-options), which Imagex adds to every `<source>`, or per element via `attributes.sources` or an `artDirection` entry's `attributes`. Without it, both the `<picture>` and the preload link fall back to `100vw`.
 - **No `href`.** Browsers without `imagesrcset` support skip the link instead of fetching an image that might not be used. Only images without any `srcset` get an `href`: files Kirby can't resize (e.g. SVGs), or no formats combined with `srcsetInImg: false`.
 - `fetchpriority="high"` is set on every link.
 
