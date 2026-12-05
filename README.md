@@ -135,7 +135,7 @@ The table compares the formats by [SSIMULACRA 2](https://github.com/cloudinary/s
 | 90 | 84.3 | 79 | −11 | 89 | −1 |
 | 95 | 88.3 | 89 | −6 | 95 | ±0 |
 
-For more background, see this [article on AVIF and WebP quality settings](https://www.industrialempathy.com/posts/avif-webp-quality-settings/).
+For more background, see also this [article on AVIF and WebP quality settings](https://www.industrialempathy.com/posts/avif-webp-quality-settings/).
 
 </details>
 
