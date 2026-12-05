@@ -291,6 +291,28 @@ class Imagex implements JsonSerializable
 	}
 
 	/**
+	 * The `sizes` of every <source>: the `sizes` option, or 'auto, 100vw' like the
+	 * <img> (see getDefaultSizes()). 'auto' is only valid on a <source> if the <img>
+	 * allows it, i.e. is lazy loaded and its own `sizes` starts with 'auto', so it
+	 * depends on the final <img> attributes: e.g. a `sizes` in `attributes.img`
+	 * replaces the 'auto' of the <img>.
+	 *
+	 * @return string|null The `sizes` value, or null for none.
+	 */
+	private function getSourceDefaultSizes(): string|null
+	{
+		if ($this->options->sizes !== null) {
+			return $this->options->sizes;
+		}
+
+		$img = $this->getImgAttributes();
+		$imgAllowsAutoSizes = ($img['loading'] ?? null) === 'lazy'
+			&& preg_match('/^auto\s*(,|$)/i', trim((string)($img['sizes'] ?? ''))) === 1;
+
+		return $imgAllowsAutoSizes ? 'auto, 100vw' : null;
+	}
+
+	/**
 	 * Resolves the id used to scope generated art-direction CSS to this <img>.
 	 * Reuses a user-supplied 'id' attribute if present — resolved with the same
 	 * shared/loading-mode merge as getImgAttributes(), so an id set only under
@@ -573,7 +595,7 @@ class Imagex implements JsonSerializable
 				'height' => $height,
 				'media' => $source['media'] ?? null,
 				// A <source> doesn't inherit the <img>'s sizes
-				'sizes' => $this->getDefaultSizes(),
+				'sizes' => $this->getSourceDefaultSizes(),
 				...($this->options->sourcesAttributes['shared'] ?? []),
 			],
 			'eager' => [

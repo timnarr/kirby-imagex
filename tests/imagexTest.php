@@ -749,6 +749,19 @@ class ImagexTest extends ImagexTestCase
 		$this->assertSame(array_fill(0, 2, 'auto, 100vw'), array_column($imagex->getPictureSources(), 'sizes'));
 	}
 
+	public function testSourcesOnlyGetAutoSizesIfTheImgHasThem()
+	{
+		// 'auto' is only valid on a <source> if the <img> allows auto-sizes
+		$imagex = $this->imagex(['loading' => 'lazy', 'attributes' => ['img' => ['sizes' => '50vw']]]);
+
+		$this->assertSame('50vw', $imagex->getImgAttributes()['sizes']);
+		$this->assertSame([], array_filter(array_column($imagex->getPictureSources(), 'sizes')));
+
+		$imagex = $this->imagex(['loading' => 'lazy', 'attributes' => ['img' => ['sizes' => 'auto, 50vw']]]);
+
+		$this->assertSame(array_fill(0, 2, 'auto, 100vw'), array_column($imagex->getPictureSources(), 'sizes'));
+	}
+
 	public function testWithoutSizesOptionEagerImagesGetNoSizes()
 	{
 		foreach ([['loading' => 'eager'], ['preload' => true]] as $options) {
