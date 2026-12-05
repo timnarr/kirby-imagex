@@ -29,7 +29,9 @@ final class Options
 		'addOriginalFormatAsSource' => null,
 		'artDirection' => [],
 		'attributes' => [],
+		// true, or the weights to compare with (see resolveCompareFormats())
 		'compareFormats' => false,
+		// Deprecated per image: pass the weights to 'compareFormats'. The global option stays.
 		'compareFormatsWeights' => null,
 		'customLazyLoading' => null,
 		'focus' => false,
@@ -117,14 +119,14 @@ final class Options
 
 		// Options with a global default in config.php. The srcset presets depend on the formats.
 		$customLazyLoading = self::getBoolOption($options, 'customLazyLoading', $kirby);
-		$compareFormatsWeights = resolveCompareFormatsWeights(...self::resolveGlobalOption($options, 'compareFormatsWeights', $kirby));
+		[$compareFormats, $compareFormatsWeights] = self::resolveCompareFormats($options, $kirby);
 		$addOriginalFormatAsSource = self::resolveAddOriginalFormatAsSource($options, $kirby);
 		$srcsetInImg = self::getBoolOption($options, 'srcsetInImg', $kirby);
 		$relativeUrls = self::getBoolOption($options, 'relativeUrls', $kirby);
 		$formats = self::resolveFormats(...self::resolveGlobalOption($options, 'formats', $kirby), addOriginalFormatAsSource: $addOriginalFormatAsSource);
 		$stack = self::resolveStack($kirby->option('timnarr.imagex.stack'));
 
-		if ($options['compareFormats'] && count($formats) <= 1) {
+		if ($compareFormats && count($formats) <= 1) {
 			throw new InvalidArgumentException('[kirby-imagex] Not enough formats to determine the smallest. Please set "compareFormats" to false or use at least two formats (globally or via the "formats" option).');
 		}
 
@@ -135,7 +137,7 @@ final class Options
 			loading: $options['loading'],
 			ratio: $options['ratio'],
 			srcset: $options['srcset'],
-			compareFormats: $options['compareFormats'],
+			compareFormats: $compareFormats,
 			focus: $options['focus'],
 			nonce: $options['nonce'],
 			preload: $options['preload'],
@@ -203,7 +205,7 @@ final class Options
 			throw new InvalidArgumentException('[kirby-imagex] Invalid option: srcset. Must be a string matching a "thumbs.srcsets" preset name.');
 		}
 
-		foreach (['compareFormats', 'focus', 'preload'] as $name) {
+		foreach (['focus', 'preload'] as $name) {
 			if (!is_bool($options[$name])) {
 				throw new InvalidArgumentException("[kirby-imagex] Invalid option: {$name}. Must be a boolean.");
 			}
@@ -278,6 +280,36 @@ final class Options
 		}
 
 		return $value;
+	}
+
+	/**
+	 * Resolves `compareFormats`: `true` compares with the global weights
+	 * (`timnarr.imagex.compareFormatsWeights`), a preset name or a weights array
+	 * compares with those. The per-image option `compareFormatsWeights` still
+	 * works, with a deprecation warning in debug mode.
+	 *
+	 * @param array $options The options with defaults applied.
+	 * @param App $kirby The Kirby instance to read the global option from.
+	 * @return array{0: bool, 1: array} Whether to compare, and the resolved weights.
+	 * @throws InvalidArgumentException If `compareFormats` or the weights are invalid.
+	 */
+	private static function resolveCompareFormats(array $options, App $kirby): array
+	{
+		$compareFormats = $options['compareFormats'];
+
+		if (!is_bool($compareFormats) && !is_string($compareFormats) && !is_array($compareFormats)) {
+			throw new InvalidArgumentException("[kirby-imagex] Option 'compareFormats' must be a boolean, a weights preset name (mobile, desktop, balanced) or a weights array. Got: " . get_debug_type($compareFormats));
+		}
+
+		if ($options['compareFormatsWeights'] !== null) {
+			Helpers::deprecated("[kirby-imagex] The per-image option 'compareFormatsWeights' is deprecated. Pass the weights to 'compareFormats' instead, e.g. 'compareFormats' => 'desktop'.");
+		}
+
+		if (is_bool($compareFormats)) {
+			return [$compareFormats, resolveCompareFormatsWeights(...self::resolveGlobalOption($options, 'compareFormatsWeights', $kirby))];
+		}
+
+		return [true, resolveCompareFormatsWeights($compareFormats, "Option 'compareFormats'")];
 	}
 
 	/**

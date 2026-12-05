@@ -317,4 +317,15 @@ return [
 ];
 ```
 
-The HTML output is identical to [Example 3](#example-3-modern-config-plus-compareformats) — `compareFormatsWeights` only affects the internal decision of which format wins, not the structure of the output.
+### Per Image
+
+Pass a preset or a weights array to `compareFormats` instead of `true` to use other weights for a single image:
+
+```php
+<?php snippet('imagex-picture', [
+  'image' => $image->toFile(),
+  'compareFormats' => 'desktop', // compare, weighted like the 'desktop' preset
+]) ?>
+```
+
+The HTML output is identical to [Example 3](#example-3-modern-config-plus-compareformats) — the weights only affect the internal decision of which format wins, not the structure of the output.

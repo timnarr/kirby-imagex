@@ -6,12 +6,22 @@ namespace TimNarr;
 
 use Kirby\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use ReflectionProperty;
+use TimNarr\Imagex\Options;
 
 /**
  * Validation and resolution of the options (TimNarr\Imagex\Options), through the Imagex constructor.
  */
 class OptionsTest extends ImagexTestCase
 {
+	/**
+	 * The resolved options of an instance. Not public on Imagex: they're internal.
+	 */
+	private function options(Imagex $imagex): Options
+	{
+		return (new ReflectionProperty($imagex, 'options'))->getValue($imagex);
+	}
+
 	public function testArtDirectionSourceWithoutMediaThrows()
 	{
 		$this->expectException(InvalidArgumentException::class);
@@ -367,6 +377,56 @@ class OptionsTest extends ImagexTestCase
 		$this->expectExceptionMessage("Option 'compareFormatsWeights' must be a preset name");
 
 		$this->imagex(['compareFormatsWeights' => 5]);
+	}
+
+	public function testCompareFormatsAcceptsAWeightsPreset()
+	{
+		$this->assertSame(['image/webp'], array_column($this->pinnedImagex(['image.jpg' => 'webp'], ['compareFormats' => 'desktop'])->getPictureSources(), 'type'));
+	}
+
+	public function testCompareFormatsResolvesTheWeights()
+	{
+		$weights = ['small' => 0.6, 'medium' => 0.3, 'large' => 0.1];
+		$options = $this->options($this->imagex(['compareFormats' => $weights]));
+
+		$this->assertTrue($options->compareFormats);
+		$this->assertSame($weights, $options->compareFormatsWeights);
+		$this->assertSame(['small' => 0.2, 'medium' => 0.3, 'large' => 0.5], $this->options($this->imagex(['compareFormats' => 'desktop']))->compareFormatsWeights);
+	}
+
+	public function testCompareFormatsTrueUsesTheGlobalWeights()
+	{
+		$this->app(['timnarr.imagex.compareFormatsWeights' => 'balanced']);
+
+		$this->assertSame(['small' => 0.34, 'medium' => 0.33, 'large' => 0.33], $this->options($this->imagex(['compareFormats' => true]))->compareFormatsWeights);
+	}
+
+	public function testUnknownCompareFormatsPresetNamesTheOption()
+	{
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage("Option 'compareFormats' has an unknown weights preset 'mobil'");
+
+		$this->imagex(['compareFormats' => 'mobil']);
+	}
+
+	public function testInvalidCompareFormatsTypeThrows()
+	{
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage("Option 'compareFormats' must be a boolean, a weights preset name (mobile, desktop, balanced) or a weights array. Got: int");
+
+		$this->imagex(['compareFormats' => 1]);
+	}
+
+	#[IgnoreDeprecations]
+	public function testDeprecatedCompareFormatsWeightsOptionStillWorks()
+	{
+		$this->app(['debug' => true]);
+
+		$this->expectUserDeprecationMessage("[kirby-imagex] The per-image option 'compareFormatsWeights' is deprecated. Pass the weights to 'compareFormats' instead, e.g. 'compareFormats' => 'desktop'.");
+
+		$options = $this->options($this->imagex(['compareFormats' => true, 'compareFormatsWeights' => 'desktop']));
+
+		$this->assertSame(['small' => 0.2, 'medium' => 0.3, 'large' => 0.5], $options->compareFormatsWeights);
 	}
 
 	public function testNonBooleanSnippetOptionNamesTheSnippetOption()

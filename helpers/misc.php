@@ -166,7 +166,7 @@ function resolveCompareFormatsWeights(mixed $weights, string $label = "Option 't
 
 	if (is_string($weights)) {
 		if (!isset($presets[$weights])) {
-			throw new InvalidArgumentException("[kirby-imagex] Invalid compareFormatsWeights preset '{$weights}'. Available presets: {$available}");
+			throw new InvalidArgumentException("[kirby-imagex] {$label} has an unknown weights preset '{$weights}'. Available presets: {$available}");
 		}
 
 		return $presets[$weights];
@@ -178,13 +178,13 @@ function resolveCompareFormatsWeights(mixed $weights, string $label = "Option 't
 
 	foreach (['small', 'medium', 'large'] as $key) {
 		if (!isset($weights[$key]) || !is_numeric($weights[$key])) {
-			throw new InvalidArgumentException("[kirby-imagex] compareFormatsWeights must have numeric 'small', 'medium', and 'large' keys.");
+			throw new InvalidArgumentException("[kirby-imagex] {$label} must have numeric 'small', 'medium', and 'large' weights.");
 		}
 	}
 
 	$sum = $weights['small'] + $weights['medium'] + $weights['large'];
 	if (abs($sum - 1.0) > 0.01) {
-		throw new InvalidArgumentException("[kirby-imagex] compareFormatsWeights values must sum to 1.0. Got: {$sum}");
+		throw new InvalidArgumentException("[kirby-imagex] {$label}: the weights must sum to 1.0. Got: {$sum}");
 	}
 
 	return $weights;

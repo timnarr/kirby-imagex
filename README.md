@@ -51,7 +51,7 @@ return [
 
 ### Global Options
 
-Every global option except `cache` and `stack` can be overridden for a single image with the [snippet option](#snippet-options) of the same name.
+Every global option except `cache` and `stack` can be overridden for a single image with the [snippet option](#snippet-options) of the same name. `compareFormatsWeights` is overridden by passing the weights to `compareFormats`, e.g. `'compareFormats' => 'desktop'`.
 
 | Option | Default | Type | Description |
 | ------ | ------- | ---- | ----------- |
@@ -63,7 +63,7 @@ Every global option except `cache` and `stack` can be overridden for a single im
 | `relativeUrls` | `false` | Boolean | Output root-relative image URLs (`/media/…`) when active. Only the origin of your site URL is removed, so subfolder installs and multi-language sites keep working. |
 | `stack` | `null` | String or `null` | Name of a Kirby [template stack](#head-elements-via-template-stacks) in your `<head>` (e.g. `'imagex-head'`). When set, Imagex pushes its `<style>` elements and preload links into it instead of rendering styles next to the `<picture>`. Required for the `preload` snippet option. |
 
-`customLazyloading` and `noSrcsetInImg` were renamed to `customLazyLoading` and `srcsetInImg` (with the opposite value), and the format `'originalformat'` to `'original'`. `addOriginalFormatAsSource` is deprecated: add `'original'` to `formats` instead. The old names still work, with a deprecation warning in debug mode, but will be removed in a future release.
+`customLazyloading` and `noSrcsetInImg` were renamed to `customLazyLoading` and `srcsetInImg` (with the opposite value), and the format `'originalformat'` to `'original'`. `addOriginalFormatAsSource` is deprecated: add `'original'` to `formats` instead. The snippet option `compareFormatsWeights` is deprecated as well: pass the weights to `compareFormats`. The old names still work, with a deprecation warning in debug mode, but will be removed in a future release.
 
 ## Adjust Kirby's Thumbs Config and Add Srcset Presets
 The srcset configuration is still set up as you know it from Kirby, [like described here](https://getkirby.com/docs/reference/objects/cms/file/srcset#define-presets__extended-example).
@@ -217,12 +217,12 @@ Only `image` is required — everything else has sane defaults. The same options
 | `ratio` | `'intrinsic'` | String | Set the desired aspect ratio here. Can be omitted, default is `intrinsic`, which means the ratio of the provided image is used. Pass your ratio in this format: `x/y`. |
 | `attributes` | `[]` | Array | HTML attributes grouped by element: `picture`, `img`, `sources`. Each can be flat (auto-converted to `shared`) or use the full `shared`/`eager`/`lazy` structure for loading-mode-specific attributes. Other keys (e.g. `image` instead of `img`) throw an error. |
 | `artDirection` | `[]` | Array | Art-directed sources with `media` (required, a media condition — we recommend the [range syntax](https://www.w3.org/TR/mediaqueries-4/#mq-range-context) like `(width >= 800px)`), `ratio`, `image`, and `attributes` options. Other keys throw an error. Order matters! Browsers use the first `<source>` with a matching media condition. Order width-based media queries from large to small. Per entry: `attributes` can be flat or structured, just like `attributes.sources`. `image` is optional — omit it to reuse the main `image` at a different ratio without needing a second file. `ratio` is optional — falls back to `'intrinsic'` (not the main `ratio`). [Read more about art-directed `<img>` styles here](#art-directed-img-styles). |
-| `compareFormats` | `false` | Boolean | In some cases AVIF files can be larger than WebP. If this option is set to true, it enables a dynamic size comparison between the specified image formats. ⚠️ The `formats` order in `config.php` matters here! The comparison weighting can be configured globally via `compareFormatsWeights`. [Read more about it here](#dynamic-format-size-handling). |
+| `compareFormats` | `false` | Boolean, String or Array | In some cases AVIF files can be larger than WebP. If this option is set to `true`, it enables a dynamic size comparison between the specified image formats, weighted by the global `compareFormatsWeights`. Pass a weights preset (`'mobile'`, `'desktop'`, `'balanced'`) or a weights array instead of `true` to compare with those, e.g. `'compareFormats' => 'desktop'`. ⚠️ The `formats` order in `config.php` matters here! [Read more about it here](#dynamic-format-size-handling). |
 | `focus` | `false` | Boolean | Applies the image's Kirby `focus` field (the same one `thumb(['crop' => true])` already uses for cropping) as `object-position` on the `<img>`, plus `object-fit: cover`. Falls back to `'center'` when no focus point is set. [Read more here](#focus-point-support). |
 | `nonce` | `null` | String | CSP nonce for the generated `<style>` element. With a nonce set, the `focus` styles are also moved from the `<img>`'s `style` attribute into that `<style>` element, so the output works with a strict Content Security Policy. [Read more here](#content-security-policy-csp). |
 | `formats` | `null` | Array or `null` | Overrides the global [`formats`](#global-options) for this image, e.g. `['webp']` or `[]` for no modern formats at all. `null` uses the global option. Each format needs its srcset preset (`my-srcset-webp`, …). Useful for animated GIFs, see "[Files Kirby Can't Resize and Animated GIFs](#files-kirby-cant-resize-and-animated-gifs)". |
 | `preload` | `false` | Boolean | Adds `<link rel="preload">` elements for this image to the `<head>`, so the browser starts fetching it before it reaches the `<picture>`. Sets `loading` to `'eager'` (an explicit `'lazy'` throws). For `imagex-picture`, it requires the global `stack` option (`imagex-picture-json` returns the links under `preloadLinks` instead). Use it for your LCP image only. [Read more here](#preload-links). |
-| `compareFormatsWeights`, `customLazyLoading`, `relativeUrls`, `srcsetInImg` | `null` | Like the global option | Override the [global option](#global-options) of the same name for this image, e.g. `'srcsetInImg' => false`. `null` uses the global option. |
+| `customLazyLoading`, `relativeUrls`, `srcsetInImg` | `null` | Like the global option | Override the [global option](#global-options) of the same name for this image, e.g. `'srcsetInImg' => false`. `null` uses the global option. |
 
 ```php
 <?php
@@ -592,7 +592,7 @@ Imagex uses a **weighted multi-sample approach** to determine the smallest forma
 
    ⚠️ **At least three srcset entries are recommended** for meaningful weighting. With only two entries, the middle and last sample are identical, so the `medium` and `large` weights effectively collapse into one. With a single entry all three samples are the same and weighting has no effect at all.
 
-2. **Configurable Weighting**: The samples are weighted to reflect your audience's typical screen sizes. Configure this globally via `compareFormatsWeights` in your `config.php`, or per image with the snippet option of the same name. Available presets:
+2. **Configurable Weighting**: The samples are weighted to reflect your audience's typical screen sizes. Configure this globally via `compareFormatsWeights` in your `config.php`, or per image by passing the weights to `compareFormats` instead of `true`, e.g. `'compareFormats' => 'desktop'`. Available presets:
    - `'mobile'` (default) — 50% smallest, 30% middle, 20% largest
    - `'desktop'` — 20% smallest, 30% middle, 50% largest
    - `'balanced'` — roughly equal weight across all three

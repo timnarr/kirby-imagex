@@ -224,19 +224,19 @@ class OthersTest extends TestCase
 
 	public function testResolveCompareFormatsWeightsInvalidPreset()
 	{
-		$this->expectExceptionMessage("[kirby-imagex] Invalid compareFormatsWeights preset 'invalid'. Available presets: mobile, desktop, balanced");
+		$this->expectExceptionMessage("[kirby-imagex] Option 'timnarr.imagex.compareFormatsWeights' has an unknown weights preset 'invalid'. Available presets: mobile, desktop, balanced");
 		resolveCompareFormatsWeights('invalid');
 	}
 
 	public function testResolveCompareFormatsWeightsInvalidSum()
 	{
-		$this->expectExceptionMessage('[kirby-imagex] compareFormatsWeights values must sum to 1.0.');
+		$this->expectExceptionMessage("[kirby-imagex] Option 'timnarr.imagex.compareFormatsWeights': the weights must sum to 1.0.");
 		resolveCompareFormatsWeights(['small' => 0.5, 'medium' => 0.5, 'large' => 0.5]);
 	}
 
 	public function testResolveCompareFormatsWeightsMissingKey()
 	{
-		$this->expectExceptionMessage("[kirby-imagex] compareFormatsWeights must have numeric 'small', 'medium', and 'large' keys.");
+		$this->expectExceptionMessage("[kirby-imagex] Option 'timnarr.imagex.compareFormatsWeights' must have numeric 'small', 'medium', and 'large' weights.");
 		resolveCompareFormatsWeights(['small' => 0.5, 'medium' => 0.5]);
 	}
 
