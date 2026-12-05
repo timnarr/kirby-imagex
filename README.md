@@ -18,7 +18,7 @@
 - [Quick Start](#quick-start)
 - Guides: [Ratios and Srcset Presets](#ratios-and-srcset-presets) · [Sizes](#sizes) · [Art Direction](#art-direction) · [Focus Point](#focus-point) · [Attributes](#attributes) · [Loading and Critical Images](#loading-and-critical-images) · [Smaller Files with `compareFormats`](#smaller-files-with-compareformats) · [Head Elements and HTML Fragments](#head-elements-and-html-fragments) · [Content Security Policy (CSP)](#content-security-policy-csp) · [SVGs and Animated GIFs](#svgs-and-animated-gifs) · [Headless and PHP Usage](#headless-and-php-usage)
 - [Reference](#reference): [Global Options](#global-options) · [Snippet Options](#snippet-options) · [File Methods](#file-methods) · [Public API](#public-api) · [Cache](#cache)
-- [Upgrading](#upgrading)
+- [Upgrading](#upgrading) · [Development](#development)
 - More: [examples with their HTML output](/docs/examples/README.md)
 
 ## Quick Start
@@ -499,6 +499,14 @@ See the [changelog](CHANGELOG.md) for breaking changes and migration notes. Thes
 | Snippet option `compareFormatsWeights` | Weights in `compareFormats`, e.g. `'compareFormats' => 'desktop'` |
 | Snippet option `srcset` | `preset` |
 | Snippet option `focus` | `focusPoint` |
+
+## Development
+```
+composer install
+composer test       # PHPUnit
+composer lint       # PHP CS Fixer, dry run
+composer lint:fix   # PHP CS Fixer, apply fixes
+```
 
 ## License
 [MIT License](./LICENSE) Copyright © 2024-present Tim Narr

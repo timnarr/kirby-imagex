@@ -16,7 +16,10 @@ $styleElement = $artDirectionStyles !== ''
 	? '<style' . attr(['nonce' => $imagex->getNonce()], ' ') . '>' . $artDirectionStyles . '</style>'
 	: null;
 
-// Head elements go into template stacks, which Kirby renders in the <head>
+// Head elements go into template stacks, which Kirby renders in the <head>. There's no
+// fallback if a stack isn't output: Kirby opens a stack context for every snippet, so a
+// missing stack can't be detected here. One <style> element per image instead of a shared
+// one, since a shared one would stay empty in the <head> when no image has styles.
 foreach ($preloadLinks as $link) {
 	push(Imagex::PRELOAD_STACK, '<link ' . attr($link) . '>', unique: true);
 }
