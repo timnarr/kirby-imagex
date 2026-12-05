@@ -12,16 +12,25 @@ $pictureSources = $imagex->getPictureSources();
 $imgAttributes = $imagex->getImgAttributes();
 $artDirectionStyles = $imagex->getArtDirectionStyles();
 $preloadLinks = $imagex->getPreloadLinks();
+$styleElement = $artDirectionStyles !== ''
+	? '<style' . attr(['nonce' => $imagex->getNonce()], ' ') . '>' . $artDirectionStyles . '</style>'
+	: null;
 
 // Head elements go into template stacks, which Kirby renders in the <head>
 foreach ($preloadLinks as $link) {
 	push(Imagex::PRELOAD_STACK, '<link ' . attr($link) . '>', unique: true);
 }
 
-if ($artDirectionStyles !== '') {
-	push(Imagex::STYLE_STACK, '<style' . attr(['nonce' => $imagex->getNonce()], ' ') . '>' . $artDirectionStyles . '</style>');
+// Unless rendered inline, the <style> element goes into the stack as well
+if ($styleElement !== null && !$imagex->getInlineStyles()) {
+	push(Imagex::STYLE_STACK, $styleElement);
+	$styleElement = null;
 }
 ?>
+
+<?php if ($styleElement !== null): ?>
+	<?= $styleElement ?>
+<?php endif; ?>
 
 <picture <?= attr($pictureAttributes) ?>>
 	<?php foreach ($pictureSources as $source): ?>

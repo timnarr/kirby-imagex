@@ -39,6 +39,8 @@ final class Options
 		'focusPoint' => false,
 		'formats' => null,
 		'image' => null,
+		// Render the <style> element next to the <picture> instead of pushing it to the 'imagex-styles' stack
+		'inlineStyles' => false,
 		// null: 'eager' with preload, otherwise 'lazy'
 		'loading' => null,
 		'nonce' => null,
@@ -80,6 +82,7 @@ final class Options
 		public readonly string $preset,
 		public readonly bool $compareFormats,
 		public readonly bool $focusPoint,
+		public readonly bool $inlineStyles,
 		public readonly string|null $nonce,
 		public readonly bool $preload,
 		public readonly string|null $sizes,
@@ -150,6 +153,7 @@ final class Options
 			preset: $options['preset'],
 			compareFormats: $compareFormats,
 			focusPoint: $options['focusPoint'],
+			inlineStyles: $options['inlineStyles'],
 			nonce: $nonce,
 			preload: $options['preload'],
 			sizes: $options['sizes'],
@@ -246,7 +250,7 @@ final class Options
 			throw new InvalidArgumentException("[kirby-imagex] {$label('preset')} must be the name of a 'thumbs.srcsets' preset. Got: " . get_debug_type($options['preset']));
 		}
 
-		foreach (['focusPoint', 'preload'] as $name) {
+		foreach (['focusPoint', 'inlineStyles', 'preload'] as $name) {
 			if (!is_bool($options[$name])) {
 				throw new InvalidArgumentException("[kirby-imagex] {$label($name)} must be a boolean. Got: " . get_debug_type($options[$name]));
 			}

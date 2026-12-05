@@ -329,6 +329,18 @@ class Imagex implements JsonSerializable
 	}
 
 	/**
+	 * Whether the `imagex-picture` snippet renders the <style> element next to
+	 * the <picture> instead of pushing it to the `imagex-styles` stack, as set
+	 * with the `inlineStyles` option.
+	 *
+	 * @return bool True to render it inline.
+	 */
+	public function getInlineStyles(): bool
+	{
+		return $this->options->inlineStyles;
+	}
+
+	/**
 	 * Get the CSP nonce for the generated <style> element.
 	 *
 	 * @return string|null The nonce, or null if none was set.

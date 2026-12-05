@@ -239,6 +239,61 @@ class ImagexPreloadTest extends ImagexTestCase
 		$this->assertStringContainsString('<head></head>', $html);
 	}
 
+	public function testInlineStylesRenderTheStyleElementNextToThePicture()
+	{
+		$html = $this->renderWithHeadStacks([
+			'ratio' => '16/9',
+			'focusPoint' => true,
+			'nonce' => 'abc123',
+			'inlineStyles' => true,
+			'artDirection' => [['media' => '(width >= 800px)', 'ratio' => '1/1']],
+		]);
+
+		[$head, $body] = explode('</head>', $html);
+
+		$this->assertSame('<head>', $head);
+		$this->assertMatchesRegularExpression('/<style nonce="abc123">#imagex-[0-9a-f]{8} \\{[^<]*@media \\(width >= 800px\\)[^<]*<\\/style>\\s*<picture/', $body);
+	}
+
+	public function testInlineStylesWorkWithoutAHead()
+	{
+		// A fragment, e.g. returned by a route for "load more": no stack is ever output
+		$html = snippet('imagex-picture', [
+			'image' => $this->image(),
+			'ratio' => '16/9',
+			'inlineStyles' => true,
+			'artDirection' => [['media' => '(width >= 800px)', 'ratio' => '1/1']],
+		], return: true);
+
+		$this->assertStringContainsString('<style>@media (width >= 800px)', $html);
+		$this->assertSame('', stack('imagex-styles', return: true));
+	}
+
+	public function testStylesStackCanBeOutputInsideAFragment()
+	{
+		Dir::make($this->root . '/site/snippets');
+		file_put_contents(
+			$this->root . '/site/snippets/fragment.php',
+			'<?php snippet(\'imagex-picture\', $data) ?><?php stack(\'imagex-styles\') ?>'
+		);
+
+		$html = snippet('fragment', ['data' => [
+			'image' => $this->image(),
+			'ratio' => '16/9',
+			'artDirection' => [['media' => '(width >= 800px)', 'ratio' => '1/1']],
+		]], return: true);
+
+		$this->assertMatchesRegularExpression('/<\\/picture>\\s*<style>@media \\(width >= 800px\\)/', $html);
+	}
+
+	public function testInvalidInlineStylesThrows()
+	{
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage("Option 'inlineStyles' must be a boolean. Got: string");
+
+		$this->imagex(['inlineStyles' => 'yes']);
+	}
+
 	public function testPictureSnippetDeduplicatesPreloadLinks()
 	{
 		$data = ['loading' => 'eager', 'preload' => true];
