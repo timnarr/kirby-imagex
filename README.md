@@ -338,7 +338,7 @@ To use a JavaScript library like lazysizes instead of the browser's lazy loading
 </picture>
 ```
 
-Lazy images get `data-src` and `data-srcset` instead of `src`, `srcset` and `loading`, and your library swaps them in. Eager images are unchanged. See the [custom lazy loading example](/docs/examples/custom-lazy-loading.md).
+Lazy images, while `customLazyLoading` is set to `true`, get `data-src` and `data-srcset` instead of `src`, `srcset` and `loading`, and your library swaps them in. Eager images are unchanged. See the [custom lazy loading example](/docs/examples/custom-lazy-loading.md).
 
 ### Preload Links
 The browser only discovers an image when it reaches the `<picture>` in the HTML. A preload link in the `<head>` starts the download earlier. Use it for your LCP image, the largest image visible on load:
