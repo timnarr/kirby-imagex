@@ -25,14 +25,7 @@ return [
 'image' => $image->toFile(),
 'srcset' => 'imagex-demo',
 'ratio' => '3/2',
-'attributes' => [
-  'img' => [
-    'sizes' => '400px'
-  ],
-  'sources' => [
-    'sizes' => '400px'
-  ],
-],
+'sizes' => '400px',
 'artDirection' => [
   [
     'media' => '(width >= 800px)',

@@ -35,10 +35,9 @@ $options = [
   'srcset' => 'imagex-demo',
   'ratio' => '3/2',
   'preload' => true, // also sets 'loading' => 'eager'
+  'sizes' => '100vw', // for the <img>, every <source> and the preload links
   'attributes' => [
-    // a <source> doesn't inherit the <img>'s sizes, so set it for the sources
-    'sources' => ['sizes' => '100vw'],
-    'img' => ['sizes' => '100vw', 'alt' => $image->alt()],
+    'img' => ['alt' => $image->alt()],
   ],
   'artDirection' => [
     [

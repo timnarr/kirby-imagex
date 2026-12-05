@@ -29,11 +29,11 @@ $options = [
   'loading' => 'lazy', // 'lazy' is the default, 'eager' for above-the-fold images
   'srcset' => 'imagex-demo',
   'ratio' => '3/2',
+  'sizes' => '400px',
   'attributes' => [
     'img' => [
       'shared' => [
         'class' => ['my-img-component'],
-        'sizes' => '400px'
       ],
       'eager' => [
         'class' => ['my-img-component--eager'],
@@ -41,9 +41,6 @@ $options = [
       'lazy' => [
         'class' => ['my-img-component--lazy'],
       ]
-    ],
-    'sources' => [
-      'sizes' => '400px'
     ],
   ],
 ];

@@ -681,6 +681,44 @@ class ImagexTest extends ImagexTestCase
 		$this->assertDoesNotMatchRegularExpression('/<img [^>]*srcset=/', $html);
 	}
 
+	public function testSizesOptionAppliesToTheImgAndEverySource()
+	{
+		$imagex = $this->imagex([
+			'sizes' => '(width >= 800px) 50vw, 100vw',
+			'artDirection' => [['media' => '(width >= 800px)', 'ratio' => '1/1']],
+		]);
+
+		$this->assertSame('(width >= 800px) 50vw, 100vw', $imagex->getImgAttributes()['sizes']);
+		$this->assertSame(array_fill(0, 4, '(width >= 800px) 50vw, 100vw'), array_column($imagex->getPictureSources(), 'sizes'));
+	}
+
+	public function testSizesAttributesOverrideTheSizesOption()
+	{
+		$imagex = $this->imagex([
+			'sizes' => '100vw',
+			'attributes' => ['img' => ['sizes' => '50vw'], 'sources' => ['lazy' => ['sizes' => '25vw']]],
+			'artDirection' => [['media' => '(width >= 800px)', 'attributes' => ['sizes' => '10vw']]],
+		]);
+
+		$this->assertSame('50vw', $imagex->getImgAttributes()['sizes']);
+		$this->assertSame(['10vw', '10vw', '25vw', '25vw'], array_column($imagex->getPictureSources(), 'sizes'));
+	}
+
+	public function testSizesOptionGoesIntoThePreloadLinks()
+	{
+		$links = $this->imagex(['preload' => true, 'sizes' => '100vw'])->getPreloadLinks();
+
+		$this->assertSame('100vw', $links[0]['imagesizes']);
+	}
+
+	public function testWithoutSizesOptionNoSizesIsSet()
+	{
+		$imagex = $this->imagex();
+
+		$this->assertNull($imagex->getImgAttributes()['sizes']);
+		$this->assertSame([], array_filter(array_column($imagex->getPictureSources(), 'sizes')));
+	}
+
 	/**
 	 * Adds an image.webp upload and a 'default-webp' preset with quality 50, so its
 	 * thumbs ('-q50') can be told apart from the base preset's.

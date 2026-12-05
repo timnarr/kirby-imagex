@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace TimNarr;
 
+use Kirby\Content\Field;
 use Kirby\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use ReflectionProperty;
@@ -477,5 +478,18 @@ class OptionsTest extends ImagexTestCase
 		$sources = $this->imagex(['formats' => ['webp', 'originalformat']])->getPictureSources();
 
 		$this->assertSame(['image/webp', 'image/jpeg'], array_column($sources, 'type'));
+	}
+
+	public function testSizesOptionAcceptsAField()
+	{
+		$this->assertSame('100vw', $this->imagex(['sizes' => new Field(null, 'sizes', '100vw')])->getImgAttributes()['sizes']);
+	}
+
+	public function testInvalidSizesOptionThrows()
+	{
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage("Option 'sizes' must be a non-empty string (e.g. '(width >= 800px) 50vw, 100vw') or null. Got: array");
+
+		$this->imagex(['sizes' => ['100vw']]);
 	}
 }

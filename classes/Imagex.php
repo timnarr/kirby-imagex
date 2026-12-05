@@ -236,6 +236,7 @@ class Imagex implements JsonSerializable
 				'width' => $width,
 				'height' => $height,
 				'decoding' => 'async',
+				'sizes' => $this->options->sizes,
 				'fetchpriority' => $this->options->loading === 'eager' ? 'high' : null,
 				'id' => $artDirectionId,
 				// With a CSP nonce, focus styles go into getArtDirectionStyles() instead: strict
@@ -511,6 +512,8 @@ class Imagex implements JsonSerializable
 				'width' => $width,
 				'height' => $height,
 				'media' => $source['media'] ?? null,
+				// A <source> doesn't inherit the <img>'s sizes
+				'sizes' => $this->options->sizes,
 				...($this->options->sourcesAttributes['shared'] ?? []),
 			],
 			'eager' => [

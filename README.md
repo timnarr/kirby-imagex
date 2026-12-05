@@ -129,14 +129,11 @@ Pass the file object of your image and other options to the Imagex snippet as fo
 <?php
 $options = [
   'image' => $image->toFile(),
+  'sizes' => '100vw',
   'attributes' => [
     'img' => [
       'class' => ['my-image'],
       'style' => ['background: red;'],
-      'sizes' => '100vw',
-    ],
-    'sources' => [
-      'sizes' => '100vw',
     ],
   ],
   'ratio' => '16/9',
@@ -148,7 +145,7 @@ $options = [
 <?php snippet('imagex-picture', $options) ?>
 ```
 
-Set `sizes` for both `img` and `sources`: a `<source>` doesn't inherit the `<img>`'s `sizes`. Without its own `sizes`, the browser assumes `100vw` for it and may load a larger image than needed. As most browsers use one of the AVIF or WebP `<source>` elements, their `sizes` is the one that usually counts.
+Set `sizes`: Imagex adds it to the `<img>` and every `<source>`, since a `<source>` doesn't inherit the `<img>`'s `sizes`. Without it, the browser assumes `100vw` and may load a larger image than needed. A `sizes` in `attributes` overrides it for that element.
 
 Imagex outputs a `<picture>` element with `<source>` elements and one `<img>`. If you need extra HTML you can wrap the Imagex snippet accordingly. Handle `svg` or `gif` files differently as needed!
 
@@ -215,6 +212,7 @@ Only `image` is required — everything else has sane defaults. The same options
 | `loading` | `'lazy'`, `'eager'` with `preload` | String | Set to `'eager'` or `'lazy'`. If an image is placed "above-the-fold" it should use `'eager'`. When `'eager'`, Imagex disables lazy loading and sets `fetchpriority="high"` automatically. You can add your logic here to determine if an image is critical, for example: Let the editor choose in the panel by adding a toggle field or query the index of your image blocks. |
 | `srcset` | `'default'` | String | Name of the srcset preset (e.g. `'my-srcset'`, without format suffix), configured in [Kirby's config](#adjust-kirbys-thumbs-config-and-add-srcset-presets). Imagex automatically resolves the format-specific variants (`my-srcset-webp`, `my-srcset-avif`) — you only pass the base name. |
 | `ratio` | `'intrinsic'` | String | Set the desired aspect ratio here. Can be omitted, default is `intrinsic`, which means the ratio of the provided image is used. Pass your ratio in this format: `x/y`. |
+| `sizes` | `null` | String | The [`sizes`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img#sizes) of the `<img>` and every `<source>`, e.g. `'(width >= 800px) 50vw, 100vw'`. A `<source>` doesn't inherit the `<img>`'s `sizes`, so set it here instead of per element. A `sizes` in `attributes` overrides it for that element. Also used for the `imagesizes` of [preload links](#preload-links). |
 | `attributes` | `[]` | Array | HTML attributes grouped by element: `picture`, `img`, `sources`. Each can be flat (auto-converted to `shared`) or use the full `shared`/`eager`/`lazy` structure for loading-mode-specific attributes. Other keys (e.g. `image` instead of `img`) throw an error. |
 | `artDirection` | `[]` | Array | Art-directed sources with `media` (required, a media condition — we recommend the [range syntax](https://www.w3.org/TR/mediaqueries-4/#mq-range-context) like `(width >= 800px)`), `ratio`, `image`, and `attributes` options. Other keys throw an error. Order matters! Browsers use the first `<source>` with a matching media condition. Order width-based media queries from large to small. Per entry: `attributes` can be flat or structured, just like `attributes.sources`. `image` is optional — omit it to reuse the main `image` at a different ratio without needing a second file. `ratio` is optional — falls back to `'intrinsic'` (not the main `ratio`). [Read more about art-directed `<img>` styles here](#art-directed-img-styles). |
 | `compareFormats` | `false` | Boolean, String or Array | In some cases AVIF files can be larger than WebP. If this option is set to `true`, it enables a dynamic size comparison between the specified image formats, weighted by the global `compareFormatsWeights`. Pass a weights preset (`'mobile'`, `'desktop'`, `'balanced'`) or a weights array instead of `true` to compare with those, e.g. `'compareFormats' => 'desktop'`. ⚠️ The `formats` order in `config.php` matters here! [Read more about it here](#dynamic-format-size-handling). |
@@ -232,6 +230,7 @@ $options = [
   'srcset' => 'my-srcset',
   'ratio' => '1/1',
   'focus' => true, // apply the image's focus point as object-position
+  'sizes' => '760px', // for the <img> and every <source>
 
   'attributes' => [
     // Simple flat syntax (auto-converted to 'shared')
@@ -251,7 +250,6 @@ $options = [
         // `object-fit`/`object-position` from the focus point are handled by the `focus` option — see below.
         'style' => ['background-color: red;'],
         'data-attr' => 'my-img-attribute',
-        'sizes' => '760px',
       ],
       'eager' => [
         // extend `shared` attributes in eager loading mode
@@ -260,11 +258,6 @@ $options = [
         // extend `shared` attributes in lazy loading mode
         'class' => ['js-lazyload'],
       ],
-    ],
-
-    // A <source> doesn't inherit the <img>'s `sizes`
-    'sources' => [
-      'sizes' => '760px',
     ],
   ],
 
@@ -543,9 +536,7 @@ An image is only fetched once the browser's preload scanner reaches its `<pictur
   'image' => $image->toFile(),
   'ratio' => '16/9',
   'preload' => true, // also sets 'loading' => 'eager'
-  'attributes' => [
-    'sources' => ['sizes' => '100vw'],
-  ],
+  'sizes' => '100vw',
   'artDirection' => [
     ['media' => '(width >= 800px)', 'ratio' => '21/9'],
   ],

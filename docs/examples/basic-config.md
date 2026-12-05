@@ -71,10 +71,10 @@ $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg` and aspect ratio of 1/1
   'srcset' => 'imagex-demo',
   'ratio' => '16/9',
+  'sizes' => '(width >= 800px) 400px, 100vw', // for the <img> and every <source>
   'attributes' => [
     'img' => [
       'alt' => $image->toFile()->alt(),
-      'sizes' => '(width >= 800px) 400px, 100vw',
       'class' => [
         'my-image',
         $conditionalClass ? 'my-image--variant' : null // let's assume $conditionalClass is `true`
@@ -83,9 +83,6 @@ $options = [
         'object-fit: cover;',
         'object-position: ' . $image->toFile()->focus() . ';'
       ]
-    ],
-    'sources' => [
-      'sizes' => '(width >= 800px) 400px, 100vw', // a <source> doesn't inherit the <img>'s sizes
     ]
   ]
 ];
@@ -133,10 +130,10 @@ $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg` and aspect ratio of 1/1
   'srcset' => 'imagex-demo',
   'ratio' => '16/9',
+  'sizes' => '(width >= 800px) 400px, 100vw', // for the <img> and every <source>
   'attributes' => [
     'img' => [
       'alt' => $image->toFile()->alt(),
-      'sizes' => '(width >= 800px) 400px, 100vw',
       'class' => ['my-image'],
       'style' => [
         'object-fit: cover;',
@@ -146,9 +143,6 @@ $options = [
     'picture' => [
       'class' => ['my-picture'],
       'data-attr' => 'some-data-attribute'
-    ],
-    'sources' => [
-      'sizes' => '(width >= 800px) 400px, 100vw', // a <source> doesn't inherit the <img>'s sizes
     ]
   ]
 ];

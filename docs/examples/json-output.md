@@ -31,10 +31,10 @@ $options = [
   'image' => $image->toFile(), // let's assume: `image.jpg` with 16/9 aspect ratio
   'srcset' => 'imagex-demo',
   'ratio' => '16/9',
+  'sizes' => '(width >= 800px) 400px, 100vw', // for the <img> and every <source>
   'attributes' => [
     'img' => [
       'alt' => $image->toFile()->alt(),
-      'sizes' => '(width >= 800px) 400px, 100vw',
       'class' => ['my-image'],
     ],
     'picture' => [

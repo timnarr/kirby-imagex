@@ -9,6 +9,7 @@ use Kirby\Cms\File;
 use Kirby\Cms\Helpers;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Toolkit\A;
+use Stringable;
 
 /**
  * The validated options of an Imagex instance, with the global options and
@@ -43,6 +44,8 @@ final class Options
 		'preload' => false,
 		'ratio' => 'intrinsic',
 		'relativeUrls' => null,
+		// The `sizes` of the <img> and every <source>
+		'sizes' => null,
 		'srcset' => 'default',
 		'srcsetInImg' => null,
 	];
@@ -71,6 +74,7 @@ final class Options
 		public readonly bool $focus,
 		public readonly string|null $nonce,
 		public readonly bool $preload,
+		public readonly string|null $sizes,
 		public readonly array $imgAttributes,
 		public readonly array $pictureAttributes,
 		public readonly array $sourcesAttributes,
@@ -141,6 +145,7 @@ final class Options
 			focus: $options['focus'],
 			nonce: $options['nonce'],
 			preload: $options['preload'],
+			sizes: $options['sizes'],
 			imgAttributes: $imgAttributes,
 			pictureAttributes: $pictureAttributes,
 			sourcesAttributes: $sourcesAttributes,
@@ -220,6 +225,15 @@ final class Options
 
 		if ($options['preload'] && $loading !== 'eager') {
 			throw new InvalidArgumentException("[kirby-imagex] Option 'preload' can't be combined with 'loading' => 'lazy': a preloaded image is fetched up front anyway. Remove 'loading', preload sets it to 'eager'.");
+		}
+
+		// Kirby fields work, like for attributes
+		if ($options['sizes'] instanceof Stringable) {
+			$options['sizes'] = (string)$options['sizes'];
+		}
+
+		if ($options['sizes'] !== null && (!is_string($options['sizes']) || trim($options['sizes']) === '')) {
+			throw new InvalidArgumentException("[kirby-imagex] Option 'sizes' must be a non-empty string (e.g. '(width >= 800px) 50vw, 100vw') or null. Got: " . get_debug_type($options['sizes']));
 		}
 
 		if ($options['nonce'] !== null && (!is_string($options['nonce']) || $options['nonce'] === '')) {

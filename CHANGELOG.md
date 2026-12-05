@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 - `compareFormats` accepts a weights preset or array instead of `true`, e.g. `'compareFormats' => 'desktop'`, to compare with other weights than the global `compareFormatsWeights`.
+- New `sizes` option: the `sizes` of the `<img>` and every `<source>` (and the `imagesizes` of preload links), e.g. `'sizes' => '(width >= 800px) 50vw, 100vw'`. A `<source>` doesn't inherit the `<img>`'s `sizes`, so it previously had to be set twice, via `attributes.img` and `attributes.sources`. A `sizes` in `attributes` still overrides it for that element.
 
 ### Changed
 - Internal: the option validation and resolution moved from `Imagex` into the new `@internal` class `TimNarr\Imagex\Options`. Behavior and the public API are unchanged. If you extend `Imagex`, its protected properties (`$image`, `$ratio`, `$formats` …) are gone: read them from `$this->options` instead.
