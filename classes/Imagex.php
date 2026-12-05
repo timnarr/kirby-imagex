@@ -12,6 +12,7 @@ use Kirby\Filesystem\F;
 use Kirby\Toolkit\A;
 use Kirby\Toolkit\Str;
 use TimNarr\Imagex\Options;
+use WeakMap;
 
 use function TimNarr\Imagex\addRatioBasedHeightToSrcsetPreset;
 use function TimNarr\Imagex\applyUrlHandlerToAttributes;
@@ -67,6 +68,9 @@ class Imagex implements JsonSerializable
 
 	/** The instance __toString() is currently rendering, see fromSnippetData(). */
 	private static self|null $rendering = null;
+
+	/** How often each generated id was handed out, per Kirby instance (one per request). */
+	private static WeakMap|null $generatedIds = null;
 
 	/**
 	 * Only `image` is required. Options that are missing or `null` fall back to
@@ -286,7 +290,38 @@ class Imagex implements JsonSerializable
 			return $userId;
 		}
 
-		return $this->artDirectionId ??= 'imagex-' . substr(hash('xxh3', uniqid('', true)), 0, 8);
+		return $this->artDirectionId ??= $this->generateArtDirectionId();
+	}
+
+	/**
+	 * Generates an id from the image and the options its styles depend on, so it's
+	 * the same on every request: the HTML only changes when the content does, which
+	 * keeps ETags and CDN validators working. The same image with the same options
+	 * appears more than once on a page, e.g. in a slider, so a counter per request
+	 * (per Kirby instance) keeps the ids unique.
+	 *
+	 * @return string An id like 'imagex-1a2b3c4d', with '-2', '-3' … for repeats.
+	 */
+	private function generateArtDirectionId(): string
+	{
+		$fileKey = fn (File $file) => $file->id() . '@' . $file->modified();
+		$hash = substr(hash('xxh3', json_encode([
+			$fileKey($this->options->image),
+			$this->options->ratio,
+			$this->options->focusPoint,
+			array_map(fn (array $source) => [
+				$source['media'],
+				$source['ratio'],
+				isset($source['image']) ? $fileKey($source['image']) : null,
+			], $this->options->artDirection),
+		])), 0, 8);
+
+		self::$generatedIds ??= new WeakMap();
+		$counts = self::$generatedIds[$this->kirby] ?? [];
+		$count = $counts[$hash] = ($counts[$hash] ?? 0) + 1;
+		self::$generatedIds[$this->kirby] = $counts;
+
+		return 'imagex-' . $hash . ($count > 1 ? '-' . $count : '');
 	}
 
 	/**

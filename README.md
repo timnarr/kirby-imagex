@@ -212,7 +212,7 @@ The `<style>` element in the [first example's output](#art-direction) is needed 
 
 - The `<style>` element goes into the [`imagex-styles` stack](#place-the-imagex-stacks-in-your-head).
 - It only exists when an entry changes the ratio, or with [`focusPoint`](#focus-point) the focus point. Otherwise there's no `<style>` and no `id`.
-- The CSS targets the `<img>` by `id`. Imagex generates one, or uses yours from `attributes.img`.
+- The CSS targets the `<img>` by `id`. Imagex generates one, or uses yours from `attributes.img`. A generated `id` is the same on every request, so the HTML only changes with the content. If the same image with the same options appears twice on a page, the second one gets `-2`.
 
 With `focusPoint`, the CSS also switches `object-position` to the focus point of the active image:
 

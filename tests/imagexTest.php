@@ -351,6 +351,33 @@ class ImagexTest extends ImagexTestCase
 		$this->assertStringStartsWith('<style>@media (width >= 800px) { #' . $matches[1] . ' {', stack('imagex-styles', return: true));
 	}
 
+	public function testGeneratedIdIsTheSameOnEveryRequest()
+	{
+		$artDirection = [['media' => '(width >= 800px)', 'ratio' => '1/1']];
+		$id = $this->imagex(['artDirection' => $artDirection])->getImgAttributes()['id'];
+
+		// A new Kirby instance is a new request
+		$this->app();
+
+		$this->assertMatchesRegularExpression('/^imagex-[0-9a-f]{8}$/', $id);
+		$this->assertSame($id, $this->imagex(['artDirection' => $artDirection])->getImgAttributes()['id']);
+	}
+
+	public function testGeneratedIdsStayUniqueWithinARequest()
+	{
+		$artDirection = [['media' => '(width >= 800px)', 'ratio' => '1/1']];
+		$first = $this->imagex(['artDirection' => $artDirection])->getImgAttributes()['id'];
+
+		// The same image with the same options, e.g. in a slider
+		$this->assertSame($first . '-2', $this->imagex(['artDirection' => $artDirection])->getImgAttributes()['id']);
+		$this->assertSame($first . '-3', $this->imagex(['artDirection' => $artDirection])->getImgAttributes()['id']);
+
+		// Other options
+		$other = $this->imagex(['artDirection' => [['media' => '(width >= 800px)', 'ratio' => '2/1']]])->getImgAttributes()['id'];
+		$this->assertMatchesRegularExpression('/^imagex-[0-9a-f]{8}$/', $other);
+		$this->assertNotSame($first, $other);
+	}
+
 	public function testJsonSnippetRenders()
 	{
 		$json = snippet('imagex-picture-json', ['image' => $this->image(), 'ratio' => '16/9'], return: true);
