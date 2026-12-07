@@ -675,7 +675,7 @@ composer lint       # PHP CS Fixer, dry run
 composer lint:fix   # PHP CS Fixer, apply fixes
 ```
 
-The hooks fix the code style of staged PHP files before each commit and run the tests before each push.
+The hooks fix the code style of staged PHP files before each commit and run the tests before each push. See [CONTRIBUTING.md](CONTRIBUTING.md) for commits, pull requests and docs.
 
 ## License
 [MIT License](./LICENSE) Copyright © 2024-present Tim Narr
