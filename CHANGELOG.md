@@ -2,7 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [0.6.0-beta.4] - December 7, 2026
+
+Fourth beta for Kirby 6. Install it with `composer require timnarr/kirby-imagex:^0.6@beta`. For Kirby 5, stay on `0.5.x`. This beta contains breaking changes, see the **Breaking** entries below: add `<?php stack('imagex-preloads') ?>` and `<?php stack('imagex-styles') ?>` to your `<head>`, use `preload` for your LCP image to keep `fetchpriority="high"`, and set `srcsetInImg` to `true` if you use `formats` `[]` or only AVIF.
 
 ### Added
 - `compareFormats` accepts a weights preset or array instead of `true`, e.g. `'compareFormats' => 'desktop'`, to compare with other weights than the global `compareFormatsWeights`.
