@@ -669,11 +669,13 @@ See the [changelog](CHANGELOG.md) for breaking changes and migration notes. Thes
 Requires PHP 8.4.1+ with the GD extension (the plugin itself runs on PHP 8.3).
 
 ```
-composer install
+composer install    # also installs the Git hooks
 composer test       # PHPUnit
 composer lint       # PHP CS Fixer, dry run
 composer lint:fix   # PHP CS Fixer, apply fixes
 ```
+
+The hooks fix the code style of staged PHP files before each commit and run the tests before each push.
 
 ## License
 [MIT License](./LICENSE) Copyright © 2024-present Tim Narr

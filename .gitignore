@@ -3,3 +3,4 @@
 composer.lock
 /vendor
 CLAUDE.md
+lefthook-local.yml

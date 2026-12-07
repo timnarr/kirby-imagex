@@ -1,0 +1,17 @@
+# Git hooks, installed by `composer install` (see post-install-cmd in composer.json).
+# Skip once with `LEFTHOOK=0 git commit …`. For local overrides, e.g. `rc: ~/.lefthookrc`
+# so Git GUIs find PHP, use a lefthook-local.yml (gitignored).
+
+pre-commit:
+  jobs:
+    - name: php-cs-fixer
+      glob: "*.php"
+      exclude:
+        - "vendor/**"
+      run: vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --path-mode=intersection {staged_files}
+      stage_fixed: true
+
+pre-push:
+  jobs:
+    - name: phpunit
+      run: composer test

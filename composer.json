@@ -30,6 +30,7 @@
 		"friendsofphp/php-cs-fixer": "^3",
 		"phpunit/phpunit": "^13",
 		"getkirby/cms": "^6.0",
+		"evilmartians/lefthook": "^2.3",
 		"ext-gd": "*"
 	},
 	"autoload": {
@@ -47,7 +48,10 @@
 	"scripts": {
 		"lint": ["php-cs-fixer fix --dry-run --diff"],
 		"lint:fix": ["php-cs-fixer fix"],
-		"test": ["phpunit tests"]
+		"test": ["phpunit tests"],
+		"hooks": ["test ! -x vendor/bin/lefthook || vendor/bin/lefthook install"],
+		"post-install-cmd": ["@hooks"],
+		"post-update-cmd": ["@hooks"]
 	},
 	"config": {
 		"optimize-autoloader": true,
