@@ -666,6 +666,8 @@ See the [changelog](CHANGELOG.md) for breaking changes and migration notes. Thes
 | Snippet option `focus` | `focusPoint` |
 
 ## Development
+Requires PHP 8.4.1+ with the GD extension (the plugin itself runs on PHP 8.3).
+
 ```
 composer install
 composer test       # PHPUnit

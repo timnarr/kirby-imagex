@@ -29,7 +29,8 @@
 	"require-dev": {
 		"friendsofphp/php-cs-fixer": "^3",
 		"phpunit/phpunit": "^13",
-		"getkirby/cms": "^6.0"
+		"getkirby/cms": "^6.0",
+		"ext-gd": "*"
 	},
 	"autoload": {
 		"psr-4": {
