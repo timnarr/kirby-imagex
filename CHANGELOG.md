@@ -2,79 +2,91 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.6.0-beta.4] - December 7, 2026
+## [0.6.0] - December 8, 2026
 
-Fourth beta for Kirby 6. Install it with `composer require timnarr/kirby-imagex:^0.6@beta`. For Kirby 5, stay on `0.5.x`. This beta contains breaking changes, see the **Breaking** entries below: add `<?php stack('imagex-preloads') ?>` and `<?php stack('imagex-styles') ?>` to your `<head>`, use `preload` for your LCP image to keep `fetchpriority="high"`, and set `srcsetInImg` to `true` if you use `formats` `[]` or only AVIF.
+First stable release for Kirby 6. Install it with `composer require timnarr/kirby-imagex:^0.6`. For Kirby 5, stay on `0.5.x`. This release combines `0.6.0-beta.1` to `0.6.0-beta.4` and contains breaking changes: see the **Breaking** entries and the migration guide below. If you're updating from a beta, see "Changes since the betas" at the end.
 
 ### Added
-- `compareFormats` accepts a weights preset or array instead of `true`, e.g. `'compareFormats' => 'desktop'`, to compare with other weights than the global `compareFormatsWeights`.
-- New `sizes` option: the `sizes` of the `<img>` and every `<source>` (and the `imagesizes` of preload links), e.g. `'sizes' => '(width >= 800px) 50vw, 100vw'`. A `<source>` doesn't inherit the `<img>`'s `sizes`, so it previously had to be set twice, via `attributes.img` and `attributes.sources`. A `sizes` in `attributes` still overrides it for that element.
-- `nonce` accepts `true` for Kirby's nonce (`$kirby->nonce()`), and can be set globally via `timnarr.imagex.nonce`, so a strict CSP doesn't need the nonce passed to every image. `false` turns it off for one image.
+- New `preload` snippet option: adds `<link rel="preload" as="image">` elements with `imagesrcset`/`imagesizes` for critical images, e.g. your LCP image, to the `imagex-preloads` template stack. One format per source (respecting `compareFormats`), and art-directed sources get mutually exclusive `media` conditions, so only the image `<picture>` actually uses is fetched. The exclusions use the Media Queries Level 4 range syntax where possible: `(width >= 800px)` and `(min-width: 800px)` are negated as `(width < 800px)`. `preload: true` sets `loading` to `'eager'`; an explicit `'loading' => 'lazy'` throws. The links copy `crossorigin` and `referrerpolicy` from the `<img>`, so the browser can reuse the preloaded file, e.g. for images from a CDN.
+- New public `Imagex::getPreloadLinks()` getter. The `imagex-picture-json` snippet outputs the links under the new top-level `preloadLinks` key.
 - New `inlineStyles` snippet option: renders the image's `<style>` element right before the `<picture>` instead of pushing it into the `imagex-styles` stack. For HTML without a `<head>`, e.g. a route returning a fragment for "load more" or htmx. New public `Imagex::rendersStylesInline()` getter.
-
-### Changed
-- **Breaking:** the `stack` option is removed. The `imagex-picture` snippet now always pushes its preload links into the template stack `imagex-preloads` and its `<style>` element into `imagex-styles`, so you can place them separately, e.g. preload links before your stylesheets. Styles are no longer rendered next to the `<picture>`. Migration: remove `stack` from your config and output `<?php stack('imagex-preloads') ?>` and `<?php stack('imagex-styles') ?>` in your `<head>`, even if you didn't use `stack` before. `Imagex::getStack()` is removed as well: the names are available as `Imagex::PRELOAD_STACK` and `Imagex::STYLE_STACK`.
-- **Breaking:** `fetchpriority="high"` is only added to the `<img>` of images with `preload`, no longer to every eager image. Several eager images above the fold with high priority competed with the actual LCP image. Migration: use `preload` for your LCP image. To keep the old behavior for an image, set `'fetchpriority' => 'high'` in `attributes.img`.
-- The generated `id` of the `<img>` (for art-direction and focus styles) is derived from the image and its options instead of being random, so the HTML and JSON only change when the content does. Random ids changed on every uncached request, which defeated ETags and CDN validators. Repeats of the same image with the same options on a page get `-2`, `-3` ….
-- **Breaking:** `srcsetInImg` now defaults to `false`: the `<img>` only gets a `src` with the smallest width. Every browser that supports WebP uses a `<source>`, so the third `srcset` was only extra HTML. Migration: with `formats` `[]` or without a format every browser supports, e.g. only `['avif']`, set `'srcsetInImg' => true`, globally or per image. Otherwise the `<img>` only shows the smallest width.
-- Lazy images without a `sizes` option get `sizes="auto, 100vw"` on the `<img>` and every `<source>`. The `<source>` elements only get it while the `<img>` has it, e.g. not with a `sizes` in `attributes.img`. The browser then uses the width the image is laid out with instead of the whole viewport and doesn't load a larger file than needed; browsers without support use `100vw` as before. Eager images, preload links and custom lazy loading don't get it, since `auto` only works with `loading="lazy"`.
-- Internal: the option validation and resolution moved from `Imagex` into the new `@internal` class `TimNarr\Imagex\Options`. Behavior and the public API are unchanged. If you extend `Imagex`, its protected properties (`$image`, `$ratio`, `$formats` …) are gone: read them from `$this->options` instead.
-- Renamed the format `'originalformat'` to `'original'`, e.g. `'formats' => ['avif', 'webp', 'original']`. The old name still works, with a deprecation warning in debug mode, and will be removed in a future release.
-- Deprecated `addOriginalFormatAsSource` (global and per image): it did the same as `'original'` in `formats`. Migration: `'addOriginalFormatAsSource' => true` becomes `'formats' => ['avif', 'webp', 'original']`. The option still works, with a deprecation warning in debug mode, and will be removed in a future release.
-- `preload: true` now sets `loading` to `'eager'`, so you don't have to pass both. Previously it threw an error without `'loading' => 'eager'`. An explicit `'loading' => 'lazy'` still throws.
-- Deprecated the snippet option `compareFormatsWeights`: pass the weights to `compareFormats` instead. Migration: `'compareFormats' => true, 'compareFormatsWeights' => 'desktop'` becomes `'compareFormats' => 'desktop'`. The global option `compareFormatsWeights` stays. The old snippet option still works, with a deprecation warning in debug mode.
-- Errors for invalid weights name the option they come from, e.g. `Option 'compareFormats' has an unknown weights preset 'mobil'`.
-- Renamed the snippet option `srcset` to `preset`: it's the name of a srcset preset, and `srcset` was easy to mix up with the HTML attribute in `attributes.img.srcset`. Migration: `'srcset' => 'my-srcset'` becomes `'preset' => 'my-srcset'`. The old name still works, with a deprecation warning in debug mode, and will be removed in a future release. If both names are passed, `preset` wins and `srcset` is ignored, e.g. a controller variable `$srcset` that Kirby passes to every snippet.
-- Renamed the snippet option `focus` to `focusPoint`: `focus: true` read like keyboard focus, and the option applies the image's focus point. Migration: `'focus' => true` becomes `'focusPoint' => true`. If both names are passed, `focusPoint` wins. The old name still works, with a deprecation warning in debug mode, and will be removed in a future release.
-- Errors for `ratio`, `preset`, `focusPoint` and `preload` follow the `Option 'x' must be …` format of the other options, and name a deprecated option as you passed it, e.g. `Option 'focus' (now 'focusPoint') must be a boolean`.
-
-### Fixed
-- Preload links copy `crossorigin` and `referrerpolicy` from the `<img>`. With `crossorigin` set via `attributes.img`, e.g. for images from a CDN, the browser couldn't reuse the preloaded file and downloaded the image twice.
-- A user-supplied `id` of `'0'` on the `<img>` was ignored for the art-direction and focus styles: the CSS targeted a generated id instead.
-- `addOriginalFormatAsSource` (or `'originalformat'` in `formats`) no longer adds a second `<source>` of the same type when the image's own format is also a configured format (e.g. a WebP upload with `'webp'` in `formats`). The first one in the `formats` order is kept.
-
-## [0.6.0-beta.3] - November 25, 2026
-
-Third beta for Kirby 6, to test against the stable Kirby 6.0.0 release before tagging `0.6.0`. Install it with `composer require timnarr/kirby-imagex:^0.6@beta`. For Kirby 5, stay on `0.5.x`. When updating from `0.5.x`, read the `0.6.0-beta.1` and `0.6.0-beta.2` entries: they contain breaking changes and a migration guide.
-
-### Changed
-- Tested against the stable Kirby 6.0.0 release.
-- PHP 8.6 is now supported (PHP 8.3–8.6, like Kirby 6).
-
-## [0.6.0-beta.2] - November 2, 2026
-
-Second beta for Kirby 6. Install it with `composer require timnarr/kirby-imagex:^0.6@beta`. For Kirby 5, stay on `0.5.x`. If you use the `imagex-picture-json` output, see the migration guide below: its structure changed.
-
-### Added
+- New `sizes` option: the `sizes` of the `<img>` and every `<source>` (and the `imagesizes` of preload links), e.g. `'sizes' => '(width >= 800px) 50vw, 100vw'`. A `<source>` doesn't inherit the `<img>`'s `sizes`, so it previously had to be set twice, via `attributes.img` and `attributes.sources`. A `sizes` in `attributes` still overrides it for that element.
+- New `formats` snippet option: overrides the global `formats` for a single image, e.g. `['webp']` for animated GIFs (Kirby converts them to a still AVIF) or `[]` for no modern formats. `null` (default) uses the global option.
+- The global options `customLazyLoading`, `relativeUrls` and `srcsetInImg` can now be overridden per image with the snippet option of the same name, like `formats`. `null` (default) uses the global option.
+- New format `'original'` in `formats`: adds a `<source>` in the image's own format (e.g. JPEG), using the base srcset preset, at that position in the order, e.g. `'formats' => ['avif', 'webp', 'original']`. It replaces `addOriginalFormatAsSource` and the undocumented `'originalformat'`, see "Changed".
+- `compareFormats` accepts a weights preset or array instead of `true`, e.g. `'compareFormats' => 'desktop'`, to compare with other weights than the global `compareFormatsWeights`.
+- `nonce` accepts `true` for Kirby's nonce (`$kirby->nonce()`), and can be set globally via `timnarr.imagex.nonce`, so a strict CSP doesn't need the nonce passed to every image. `false` turns it off for one image.
 - New `$file->imagex($options)` file method: creates an `Imagex` instance for the file with the same options as the snippets. Echo it to render the `<picture>` (via the `imagex-picture` snippet, including your own override), or use `toArray()`/`json_encode()` for the JSON data. Unlike the snippets, it only gets the options you pass: unknown options throw, and controller variables named like an option (e.g. `$ratio`, `$image`) are never picked up, which Kirby otherwise passes to every snippet.
 - New public `Imagex::toArray()`: everything needed to render the `<picture>`, in the structure of the `imagex-picture-json` snippet, e.g. to return it from a Kirby route. `Imagex` also implements `JsonSerializable`, so `json_encode($imagex)` returns the snippet's JSON.
 - Ratios may have spaces around the slash, like in CSS: `'16 / 9'`.
-- Every global option except `cache` and `stack` can now be overridden per image with the snippet option of the same name: `addOriginalFormatAsSource`, `compareFormatsWeights`, `customLazyLoading`, `relativeUrls` and `srcsetInImg`, like `formats` already could. `null` (default) uses the global option.
-- `'originalformat'` in `formats` is now documented: it adds a `<source>` in the image's own format (e.g. JPEG), using the base srcset preset, at that position in the order. It already worked, but was undocumented.
 
 ### Changed
-- **BREAKING:** New structure for the `imagex-picture-json` output. `sources` moved from `picture.sources` to the top level, so `picture`, `img` and every source are plain attribute objects that can be spread onto their element (previously `picture` mixed its attributes with the `sources` list). `artDirectionStyles` and `preloadLinks` are always present: an empty string and an empty list when there's nothing to output (previously both were left out). The structure is now defined by `Imagex::toArray()`. Migration: read the sources from `data.sources` instead of `data.picture.sources`, and check `artDirectionStyles`/`preloadLinks` for emptiness instead of existence. See "Migration Guide" below.
-- **BREAKING:** `thumbRatio()` throws an `InvalidArgumentException` when `height` is passed. The height is derived from the ratio, so it was overwritten silently. Migration: remove `height` and pass a `width`.
-- Renamed the global options `customLazyloading` to `customLazyLoading` (camelCase) and `noSrcsetInImg` to `srcsetInImg` (default `true`, the opposite value: no double negation like `noSrcsetInImg: false`). The old names still work, with a deprecation warning in debug mode, and will be removed in a future release. Migration: `'customLazyloading' => true` becomes `'customLazyLoading' => true`, `'noSrcsetInImg' => true` becomes `'srcsetInImg' => false`.
+- **Breaking:** Kirby 6 is now required (`extra.kirby.compatible` is `^6.0`). Kirby 5 is no longer supported. A `conflict` with `getkirby/cms` < 6.0 keeps Composer from installing this version into a Kirby 5 project. Migration: upgrade your site to Kirby 6, or stay on `0.5.x` while you are on Kirby 5.
+- **Breaking:** PHP 8.3 is now the minimum version (Kirby 6 requires it). PHP 8.3–8.6 are supported, PHP 8.2 no longer.
+- **Breaking:** The `imagex-picture` snippet pushes its `<style>` element (art-direction and focus styles) into the template stack `imagex-styles` and its preload links into `imagex-preloads`, so you can place them separately, e.g. preload links before your stylesheets. Styles are no longer rendered next to the `<picture>`. Migration: output `<?php stack('imagex-preloads') ?>` and `<?php stack('imagex-styles') ?>` in your `<head>`. The names are available as `Imagex::PRELOAD_STACK` and `Imagex::STYLE_STACK`. For HTML without a `<head>`, use `inlineStyles`.
+- **Breaking:** `fetchpriority="high"` is only added to the `<img>` of images with `preload`, no longer to every eager image. Several eager images above the fold with high priority competed with the actual LCP image. Migration: use `preload` for your LCP image. To keep the old behavior for an image, set `'fetchpriority' => 'high'` in `attributes.img`.
+- **Breaking:** Renamed the global option `noSrcsetInImg` to `srcsetInImg` (no double negation like `noSrcsetInImg: false`), and the `<img>` no longer gets a `srcset` by default: `srcsetInImg` defaults to `false`, so the `<img>` only gets a `src` with the smallest width. Every browser that supports WebP uses a `<source>`, so the third `srcset` was only extra HTML. Migration: with `formats` `[]` or without a format every browser supports, e.g. only `['avif']`, set `'srcsetInImg' => true`, globally or per image. Otherwise the `<img>` only shows the smallest width. The old name still works with its old meaning, with a deprecation warning in debug mode, and will be removed in a future release.
+- **Breaking:** New structure for the `imagex-picture-json` output. `sources` moved from `picture.sources` to the top level, so `picture`, `img` and every source are plain attribute objects that can be spread onto their element (previously `picture` mixed its attributes with the `sources` list). `artDirectionStyles` and `preloadLinks` are always present: an empty string and an empty list when there's nothing to output (previously `artDirectionStyles` was left out). The structure is now defined by `Imagex::toArray()`. Migration: see "Migration Guide" below.
+- **Breaking:** `thumbRatio()` throws an `InvalidArgumentException` when `height` is passed. The height is derived from the ratio, so it was overwritten silently. Migration: remove `height` and pass a `width`.
+- **Breaking:** An `artDirection` entry using a file Kirby can't resize (e.g. an SVG), directly via its own `image` or by falling back to the main image, now throws a descriptive `InvalidArgumentException`. Previously it rendered `<source>` elements that repeated the original file under every width and format. Migration: give the entry its own resizable `image` (JPEG, PNG, WebP, AVIF …), or leave out `artDirection` for such files.
+- Lazy images without a `sizes` option get `sizes="auto, 100vw"` on the `<img>` and every `<source>`. The `<source>` elements only get it while the `<img>` has it, e.g. not with a `sizes` in `attributes.img`. The browser then uses the width the image is laid out with instead of the whole viewport and doesn't load a larger file than needed; browsers without support use `100vw` as before. Eager images, preload links and custom lazy loading don't get it, since `auto` only works with `loading="lazy"`.
+- The generated `id` of the `<img>` (for art-direction and focus styles) is derived from the image and its options instead of being random, so the HTML and JSON only change when the content does. Random ids changed on every uncached request, which defeated ETags and CDN validators. Repeats of the same image with the same options on a page get `-2`, `-3` ….
+- Renamed the snippet option `srcset` to `preset`: it's the name of a srcset preset, and `srcset` was easy to mix up with the HTML attribute in `attributes.img.srcset`. Migration: `'srcset' => 'my-srcset'` becomes `'preset' => 'my-srcset'`. If both names are passed, `preset` wins and `srcset` is ignored, e.g. a controller variable `$srcset` that Kirby passes to every snippet.
+- Renamed the snippet option `focus` to `focusPoint`: `focus: true` read like keyboard focus, and the option applies the image's focus point. Migration: `'focus' => true` becomes `'focusPoint' => true`. If both names are passed, `focusPoint` wins.
+- Renamed the global option `customLazyloading` to `customLazyLoading` (camelCase). Migration: `'customLazyloading' => true` becomes `'customLazyLoading' => true`.
+- Renamed the format `'originalformat'` to `'original'`.
+- Deprecated `addOriginalFormatAsSource`: it did the same as `'original'` in `formats`. Migration: `'addOriginalFormatAsSource' => true` becomes `'formats' => ['avif', 'webp', 'original']`.
+- All renamed and deprecated options and values above (`srcset`, `focus`, `customLazyloading`, `noSrcsetInImg`, `'originalformat'`, `addOriginalFormatAsSource`) still work, with a deprecation warning in debug mode, and will be removed in a future release.
+- Errors for `ratio`, `preset`, `focusPoint` and `preload` follow the `Option 'x' must be …` format of the other options, and name a deprecated option as you passed it, e.g. `Option 'focus' (now 'focusPoint') must be a boolean`. Errors for invalid weights name the option they come from, e.g. `Option 'compareFormats' has an unknown weights preset 'mobil'`.
+- README, examples and error messages use the Media Queries Level 4 range syntax, e.g. `(width >= 800px)` instead of `(min-width: 800px)`. Your own `media` strings are output unchanged.
 - `Imagex::getSmallestFormatForImage()` is now `protected`. It was `@internal` and only public so tests could override it.
 - The internal helper functions moved from the `TimNarr` namespace to `TimNarr\Imagex`, so they can't collide with functions of other `timnarr/*` packages. They are `@internal`; if you called them directly anyway, update the namespace.
+- Internal: the option validation and resolution moved from `Imagex` into the new `@internal` class `TimNarr\Imagex\Options`. Behavior and the public API are unchanged. If you extend `Imagex`, its protected properties (`$image`, `$ratio`, `$formats` …) are gone: read them from `$this->options` instead.
 
 ### Fixed
+- **Bug:** With `compareFormats` and an art-directed `image`, the art-directed image could be ignored. `<source>` elements were grouped by format, so when the art-directed image skipped AVIF but the main image didn't, the default AVIF `<source>` (no `media`) came first and always matched in AVIF browsers. `<source>` elements are now grouped by source: each `artDirection` entry in all its formats, then the main image in all its formats. **The order of `<source>` elements changes for every art-directed `<picture>` with more than one format**; browsers still pick the same image, except in the buggy case above. Migration: if your CSS or JavaScript relies on the position of `<source>` elements, select them by `media` or `type` instead.
+- An `artDirection` entry with its own `image` now keeps every format its own comparison keeps, even if `compareFormats` skipped that format for the main image. Previously a format skipped for the main image was skipped for every source.
+- Files Kirby can't resize (e.g. SVGs) are rendered as a plain `<img>` with the original file as `src`. Previously every format got a `<source>` listing the original SVG under every width, with a wrong `type` like `image/avif`. `compareFormats` is skipped for them.
 - **Bug:** The `imagex-picture-json` snippet output Kirby fields as objects: `'alt' => $image->alt()`, as used in the README, became `"alt": {"value": "…"}`. Attribute values that are `Stringable` (e.g. Kirby fields) are now converted to strings when the `Imagex` instance is created, so the HTML and JSON output get the same value.
 - **Bug:** The `imagex-picture-json` snippet left out empty strings, e.g. `alt=""` for decorative images, while the HTML kept them. Attributes in the JSON output are now left out exactly like in the HTML output: `null` and `false` remove an attribute (previously `false` was output as `false`), empty strings are kept.
 - `class` and `style` set to `null`, `false` or a Kirby field threw a type mismatch error. `null` and `false` now add nothing, e.g. `'class' => $isActive ? 'active' : null`, and fields are converted to strings. `class` strings are split at any whitespace (tabs, line breaks), not only at spaces.
 - **Bug:** `style` declarations without a trailing semicolon ran together when combined, e.g. `'color: red'` in `shared` and `'margin: 0'` in `lazy` became `style="color: red margin: 0"`. Each declaration now ends with a semicolon.
 - **Bug:** `thumbRatio()` with `'crop' => false` returned a thumb in the image's own ratio instead of the requested one, e.g. 600×450 for `thumbRatio('16/9', ['width' => 800, 'crop' => false])`. Like in srcset presets, `false` is now replaced with `true`. Crop positions like `'top left'` still work. Migration: for an uncropped thumb, use Kirby's `thumb()` directly.
+- A user-supplied `id` of `'0'` on the `<img>` was ignored for the art-direction and focus styles: the CSS targeted a generated id instead.
+- `addOriginalFormatAsSource` (or `'original'` in `formats`) no longer adds a second `<source>` of the same type when the image's own format is also a configured format (e.g. a WebP upload with `'webp'` in `formats`). The first one in the `formats` order is kept.
 
 ### Migration Guide
 
-#### JSON output
+#### From 0.5.x to 0.6.0
+
+**1. Upgrade to Kirby 6 and PHP 8.3+**, then run `composer require timnarr/kirby-imagex:^0.6`.
+
+**2. Add the template stacks to your `<head>`**
+
+The `<style>` element for art-direction and focus styles is no longer rendered next to the `<picture>`, and preload links need a place too:
+```php
+<head>
+  <?php stack('imagex-preloads') ?>
+  <!-- your stylesheets -->
+  <?php stack('imagex-styles') ?>
+</head>
+```
+For HTML without a `<head>`, e.g. a fragment returned from a route, pass `'inlineStyles' => true` to the snippet.
+
+**3. Preload your LCP image**
+
+Eager images no longer get `fetchpriority="high"`. Add `'preload' => true` to your LCP image instead: it gets `fetchpriority="high"`, a preload link and `loading="eager"`.
+
+**4. Check `srcsetInImg`**
+
+The `<img>` only gets a `src` with the smallest width. If you use `formats` `[]` or only formats not every browser supports (e.g. only `['avif']`), set `'srcsetInImg' => true` globally or per image. `'noSrcsetInImg' => true` can be removed.
+
+**5. Update code reading the JSON output**
 
 ```js
 // Before
 const { sources, ...pictureAttributes } = data.picture;
 if (data.artDirectionStyles) { /* inject */ }
-if (data.preloadLinks) { /* add links */ }
 
 // After
 const pictureAttributes = data.picture;
@@ -83,26 +95,28 @@ if (data.artDirectionStyles !== '') { /* inject */ }
 if (data.preloadLinks.length) { /* add links */ }
 ```
 
-## [0.6.0-beta.1] - October 30, 2026
+**6. Rename deprecated options** (optional, the old names still work with a deprecation warning in debug mode)
 
-Beta for Kirby 6. Install it with `composer require timnarr/kirby-imagex:^0.6@beta`. For Kirby 5, stay on `0.5.x`.
+| Before | After |
+|---|---|
+| `'srcset' => 'my-srcset'` | `'preset' => 'my-srcset'` |
+| `'focus' => true` | `'focusPoint' => true` |
+| `'customLazyloading' => true` | `'customLazyLoading' => true` |
+| `'noSrcsetInImg' => false` | `'srcsetInImg' => true` |
+| `'addOriginalFormatAsSource' => true` | `'formats' => ['avif', 'webp', 'original']` |
+| `'originalformat'` in `formats` | `'original'` |
 
-### Added
-- New `stack` plugin option: the name of a Kirby 6 template stack in your `<head>`. When set, the `imagex-picture` snippet pushes its `<style>` element (art-direction and `focus` styles) into it instead of rendering it next to the `<picture>`. Defaults to `null`, which keeps the previous output.
-- New `preload` snippet option: adds `<link rel="preload" as="image">` elements with `imagesrcset`/`imagesizes` for critical images to the `stack`. One format per source (respecting `compareFormats`), and art-directed sources get mutually exclusive `media` conditions, so only the image `<picture>` actually uses is fetched. The exclusions use the Media Queries Level 4 range syntax where possible: `(width >= 800px)` and `(min-width: 800px)` are negated as `(width < 800px)`. Requires `loading: 'eager'` and the `stack` option, both validated with a descriptive error.
-- New public `Imagex::getPreloadLinks()` and `Imagex::getStack()` getters. The `imagex-picture-json` snippet outputs the links under the new top-level `preloadLinks` key (omitted when empty).
-- New `formats` snippet option: overrides the global `formats` for a single image, e.g. `['webp']` for animated GIFs (Kirby converts them to a still AVIF) or `[]` for no modern formats. `null` (default) uses the global option.
+**7. Fix new errors**: remove `height` from `thumbRatio()` calls, and give `artDirection` entries for SVGs (or other files Kirby can't resize) their own resizable `image`.
 
-### Fixed
-- **Bug:** With `compareFormats` and an art-directed `image`, the art-directed image could be ignored. `<source>` elements were grouped by format, so when the art-directed image skipped AVIF but the main image didn't, the default AVIF `<source>` (no `media`) came first and always matched in AVIF browsers. `<source>` elements are now grouped by source: each `artDirection` entry in all its formats, then the main image in all its formats. **The order of `<source>` elements changes for every art-directed `<picture>` with more than one format**; browsers still pick the same image, except in the buggy case above. Migration: if your CSS or JavaScript relies on the position of `<source>` elements, select them by `media` or `type` instead.
-- An `artDirection` entry with its own `image` now keeps every format its own comparison keeps, even if `compareFormats` skipped that format for the main image. Previously a format skipped for the main image was skipped for every source.
-- Files Kirby can't resize (e.g. SVGs) are rendered as a plain `<img>` with the original file as `src`. Previously every format got a `<source>` listing the original SVG under every width, with a wrong `type` like `image/avif`. `compareFormats` is skipped for them.
+#### Changes since the betas
 
-### Changed
-- **BREAKING:** An `artDirection` entry using a file Kirby can't resize (e.g. an SVG), directly via its own `image` or by falling back to the main image, now throws a descriptive `InvalidArgumentException`. Previously it rendered `<source>` elements that repeated the original file under every width and format. Migration: give the entry its own resizable `image` (JPEG, PNG, WebP, AVIF …), or leave out `artDirection` for such files.
-- **BREAKING:** Kirby 6 is now required (`extra.kirby.compatible` is `^6.0`). Kirby 5 is no longer supported. Migration: upgrade your site to Kirby 6, or stay on `0.5.x` while you are on Kirby 5. A `conflict` with `getkirby/cms` < 6.0 keeps Composer from installing this version into a Kirby 5 project. No option names, snippet variables or output changed.
-- **BREAKING:** PHP 8.3 is now the minimum version (Kirby 6 requires it). PHP 8.2 is no longer supported.
-- README, examples and error messages use the Media Queries Level 4 range syntax, e.g. `(width >= 800px)` instead of `(min-width: 800px)`. Your own `media` strings are output unchanged.
+If you tested a beta, these behaved differently there:
+- The `stack` plugin option (beta.1) and `Imagex::getStack()` are removed. The snippet always uses the stacks `imagex-preloads` and `imagex-styles`, see step 2 above. Remove `stack` from your config.
+- `preload` no longer requires `loading: 'eager'` and the `stack` option.
+- `srcsetInImg` (beta.2) defaults to `false` instead of `true`.
+- `'originalformat'` (documented in beta.2) is now `'original'`, and the per-image `addOriginalFormatAsSource` (beta.2) is deprecated.
+- The snippet option `compareFormatsWeights` (beta.2) is deprecated: `'compareFormats' => true, 'compareFormatsWeights' => 'desktop'` becomes `'compareFormats' => 'desktop'`. The global option `compareFormatsWeights` stays.
+- The snippet option `srcset` is now `preset`, and `focus` is now `focusPoint`.
 
 ## [0.5.1] - October 13, 2026
 
