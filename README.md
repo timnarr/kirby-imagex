@@ -11,6 +11,8 @@ You define the widths once. Imagex crops every thumb to the ratio you pass, calc
 
 A square version is a one-line change: `'ratio' => '1/1'`. No extra preset, no heights to calculate.
 
+That's the main feature, but there's more: art direction, preload links for your LCP image, lazy loading, smaller files with format comparison, and JSON for headless setups.
+
 **Requirements:** Kirby 6 · PHP 8.3–8.6 (for Kirby 5 use [v0.5.x](https://github.com/timnarr/kirby-imagex/releases/tag/0.5.1))
 
 ## Features
