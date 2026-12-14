@@ -1,12 +1,20 @@
 ![Kirby Imagex Banner](/.github/imagex-banner.png)
 
 # Kirby Imagex
-**Modern images for Kirby CMS.** Imagex renders responsive `<picture>` elements with AVIF and WebP sources, in any aspect ratio, from a single srcset preset.
+**Responsive images for Kirby CMS: any aspect ratio, AVIF and WebP, from one srcset preset.**
+
+You define the widths once. Imagex crops every thumb to the ratio you pass, calculates the heights and renders a complete `<picture>` element with AVIF and WebP sources, `sizes`, `width` and `height`:
+
+```php
+<?php snippet('imagex-picture', ['image' => $image, 'ratio' => '16/9']) ?>
+```
+
+A square version is a one-line change: `'ratio' => '1/1'`. No extra preset, no heights to calculate.
 
 **Requirements:** Kirby 6 · PHP 8.3–8.6 (for Kirby 5 use [v0.5.x](https://github.com/timnarr/kirby-imagex/releases/tag/0.5.1))
 
 ## Features
-- 📐 Any aspect ratio from one srcset preset: switching from `16/9` to `1/1` is a one-line change.
+- 📐 Any aspect ratio from one srcset preset.
 - 🌠 Art direction: a different ratio or image per media condition, with the `<img>` kept in sync.
 - ⚡️ Modern formats like AVIF and WebP, optionally only where they're actually smaller.
 - 🚀 Fast LCP images: `fetchpriority`, preload links in the `<head>`, and `width`/`height` against layout shifts.
@@ -28,7 +36,7 @@
 composer require timnarr/kirby-imagex
 ```
 
-Composer is the only supported installation method: Imagex loads its classes and helpers through Composer's autoloader, so a ZIP download or Git submodule won't work.
+Only Composer is supported: Imagex relies on Composer's autoloader, so a ZIP download or a Git submodule won't work.
 
 ### Add Srcset Presets
 Imagex builds on Kirby's [srcset presets](https://getkirby.com/docs/reference/objects/cms/file/srcset#define-presets__extended-example). You only list the widths: Imagex calculates the heights from the ratio you pass later. For every modern format, add a copy of the preset with `-avif` or `-webp` appended to its name. Each format needs its own quality to look the same: see [Which quality?](#ratios-and-srcset-presets).
@@ -93,7 +101,7 @@ Output, with shortened URLs:
 </picture>
 ```
 
-The browser picks AVIF if it supports it, otherwise WebP, and from that format the width that fits `sizes`. The `<img>` only has a `src` with the smallest width, e.g. a JPEG, for browsers without WebP support (see [`srcsetInImg`](#global-options)). That's it: only `image` is required, everything else has [defaults](#snippet-options). To add a `<figure>` or a caption, wrap the snippet in your own markup.
+The browser picks AVIF if it supports it, otherwise WebP, and from that format the width that fits `sizes`. The `<img>` is the fallback for browsers without WebP support: it only gets a `src` with the smallest width in the original format, e.g. JPEG (see [`srcsetInImg`](#global-options)). That's it: only `image` is required, everything else has [defaults](#snippet-options). To add a `<figure>` or a caption, wrap the snippet in your own markup.
 
 ## Ratios and Srcset Presets
 Pass `ratio` as `x/y`, e.g. `'16/9'`. Every thumb is cropped to it, and `width` and `height` follow:
@@ -134,14 +142,14 @@ The table compares the formats by [SSIMULACRA 2](https://github.com/cloudinary/s
 | 90 | 84.3 | 79 | −11 | 89 | −1 |
 | 95 | 88.3 | 89 | −6 | 95 | ±0 |
 
-For more background, see also this [article on AVIF and WebP quality settings](https://www.industrialempathy.com/posts/avif-webp-quality-settings/).
+For more background, see this [article on AVIF and WebP quality settings](https://www.industrialempathy.com/posts/avif-webp-quality-settings/).
 
 </details>
 
 ## Sizes
 `sizes` tells the browser how wide the image is shown, so it can pick the right file from `srcset`. Without it, the browser assumes the full viewport width (`100vw`) and often loads a larger file than needed.
 
-Without a `sizes` option, lazy images get `sizes="auto, 100vw"`: the browser uses the width the image is laid out with, browsers without support `100vw`. `auto` only works with `loading="lazy"`, so eager images, [preload links](#preload-links) and [custom lazy loading](#custom-lazy-loading) don't get it. Pass `sizes` for those.
+Without a `sizes` option, lazy images get `sizes="auto, 100vw"`: the browser uses the image's rendered width, and browsers without support fall back to `100vw`. `auto` only works with `loading="lazy"`, so eager images, [preload links](#preload-links) and [custom lazy loading](#custom-lazy-loading) don't get it. Pass `sizes` for those.
 
 ```php
 'sizes' => '(width >= 800px) 50vw, 100vw', // half the viewport from 800px, full width below
@@ -280,7 +288,7 @@ Some attributes only make sense for [lazy or eager images](#loading-and-critical
 An `<img>` with `'loading' => 'lazy'` gets `alt` and `class="js-lazyload"`, an eager one only `alt`. Use either the flat form or the grouped form per element, not both: mixing them throws an error.
 
 ### Overriding `src`, `width` and `height`
-Usually, let Imagex set these. One reason to override `src`: crawlers only read `<img src>`, while browsers use `srcset`. So you can give crawlers a larger image without changing what visitors load. Use [`thumbRatio()`](#thumbratiostring-ratio-array-options--) to keep the ratio:
+Usually, Imagex sets these for you. One reason to override `src`: crawlers only read `<img src>`, while browsers use `srcset`. So you can give crawlers a larger image without changing what visitors load. Use [`thumbRatio()`](#thumbratiostring-ratio-array-options--) to keep the ratio:
 
 ```php
 <?php $ratio = '16/9' ?>
@@ -311,7 +319,7 @@ Images are lazy loaded by default: the browser only fetches them when they get c
 <img decoding="async" height="300" src="/media/…/image-400x300-crop.jpg" width="400">
 ```
 
-Compared to a lazy image, `loading="lazy"` is gone. Base the choice on your layout, e.g. a toggle field in the Panel or the position of the block:
+The only difference to a lazy image: `loading="lazy"` is missing. Base the choice on your layout, e.g. a toggle field in the Panel or the position of the block:
 
 ```php
 'loading' => $isAboveTheFold ? 'eager' : 'lazy',
@@ -504,7 +512,7 @@ There's no `<source>`, no `srcset` and no `compareFormats`, since every size and
 ]) ?>
 ```
 
-To keep the GIF, pass `'formats' => []` together with `'srcsetInImg' => true`. Without a `<source>`, the `<img>` otherwise only gets the smallest width.
+To keep the GIF, pass `'formats' => []` together with `'srcsetInImg' => true`. Otherwise, without a `<source>`, the `<img>` only gets the smallest width.
 
 ## Headless and PHP Usage
 
