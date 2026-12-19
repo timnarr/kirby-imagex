@@ -683,6 +683,7 @@ composer install    # also installs the Git hooks
 composer test       # PHPUnit
 composer lint       # PHP CS Fixer, dry run
 composer lint:fix   # PHP CS Fixer, apply fixes
+composer check      # lint + test, what CI runs
 ```
 
 The hooks fix the code style of staged PHP files before each commit and run the tests before each push. See [CONTRIBUTING.md](CONTRIBUTING.md) for commits, pull requests and docs.

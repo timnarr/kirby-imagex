@@ -16,7 +16,7 @@ The Git hooks fix the code style of staged PHP files before each commit (`pre-co
 
 ## Pull Requests
 - Branch off `main`, e.g. `feature/sizes-option` or `fix/preload-media`, and open the pull request against `main`. CI runs the tests on PHP 8.4–8.6 and a syntax check on 8.3.
-- Run `composer test` and `composer lint` before you push. `composer lint:fix` fixes the code style.
+- Run `composer check` (lint and tests, like CI) before you push. `composer lint:fix` fixes the code style.
 - Add tests for every change in behavior. A bug fix gets a test that fails without the fix.
 
 ## Commits

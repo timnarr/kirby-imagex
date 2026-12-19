@@ -49,6 +49,7 @@
 		"lint": ["php-cs-fixer fix --dry-run --diff"],
 		"lint:fix": ["php-cs-fixer fix"],
 		"test": ["phpunit tests"],
+		"check": ["@lint", "@test"],
 		"hooks": ["test ! -x vendor/bin/lefthook || vendor/bin/lefthook install"],
 		"post-install-cmd": ["@hooks"],
 		"post-update-cmd": ["@hooks"]
